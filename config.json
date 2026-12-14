@@ -1,0 +1,2091 @@
+{
+    "tink_id": "TINK04",
+    "current_inspection_mode": "IDI",
+    "paths": {
+        "root_data_dir": "\\\\myse02nfcifs\\ISMF_InkDot\\Data",
+        "tink_dir": "\\\\myse02nfcifs\\ISMF_InkDot\\Data\\{tink_id}",
+        "logs_dir": "\\\\myse02nfcifs\\ISMF_InkDot\\Log\\{tink_id}"
+    },
+    "paths_by_mode": {
+        "IDI": {
+            "root_data_dir": "\\\\myse02nfcifs\\ISMF_InkDot\\Data",
+            "tink_dir": "\\\\myse02nfcifs\\ISMF_InkDot\\Data\\{tink_id}",
+            "logs_dir": "\\\\myse02nfcifs\\ISMF_InkDot\\Log\\{tink_id}"
+        }
+    },
+    "control_map": {
+        "ori_cmap": "C:\\\\Syad\\\\Setup__CM",
+        "new_cmap": "C:\\\\Users\\\\zbtc3y\\\\OneDrive - onsemi\\\\Desktop\\\\Generated_Setup__CM"
+    },
+    "logging": {
+        "level": "INFO"
+    },
+    "camera_by_mode": {
+        "IDI": {
+            "index": 0,
+            "width": 854,
+            "height": 480,
+            "fps": 0,
+            "backend": "opencv"
+        }
+    },
+    "mapper": {
+        "title_re": "Mapper.NET.*",
+        "dialog_re": "Prober.*"
+    },
+    "ui": {
+        "continue_countdown_seconds": 2,
+        "fill_label": false,
+        "expand_password": "111222333"
+    },
+    "network": {
+        "enable_server": true,
+        "host": "127.0.0.1",
+        "port": 4000,
+        "heartbeat_interval": 600.0,
+        "inactivity_disconnect_timeout_seconds": 900,
+        "protocol": {
+            "field_separator": " ",
+            "assignment": "=",
+            "line_ending": "\n",
+            "receive": {
+                "default_fields": [
+                    "CMD",
+                    "MID",
+                    "TID",
+                    "INST_NAME"
+                ],
+                "commands": {
+                    "START_LOT": [
+                        "CMD",
+                        "MID",
+                        "TID",
+                        "CONTROL_MAP_NAME",
+                        "DEVICE_NAME",
+                        "LOT_NAME",
+                        "INST_NAME"
+                    ],
+                    "START_WAFER": [
+                        "CMD",
+                        "MID",
+                        "TID",
+                        "WAFER_ID",
+                        "INST_NAME"
+                    ],
+                    "INSP_TEST": [
+                        "CMD",
+                        "MID",
+                        "TID",
+                        "POS",
+                        "INST_NAME"
+                    ],
+                    "INSP_SKIP": [
+                        "CMD",
+                        "MID",
+                        "TID",
+                        "POS",
+                        "INST_NAME"
+                    ],
+                    "END_LOT": [
+                        "CMD",
+                        "MID",
+                        "TID",
+                        "LOT_NAME",
+                        "INST_NAME"
+                    ],
+                    "INKDOT_DISTANCE": [
+                        "CMD",
+                        "MID",
+                        "TID",
+                        "CONTROL_MAP_NAME",
+                        "DEVICE_NAME",
+                        "LOT_NAME",
+                        "WAFER_ID",
+                        "POS",
+                        "INST_NAME"
+                    ]
+                }
+            },
+            "response": {
+                "default_fields": [
+                    "CMD",
+                    "MID",
+                    "TID",
+                    "INST_NAME",
+                    "ECD",
+                    "ETX"
+                ],
+                "commands": {
+                    "START_LOT": [
+                        "CMD",
+                        "MID",
+                        "TID",
+                        "DEVICE_NAME",
+                        "LOT_NAME",
+                        "INST_NAME",
+                        "ECD",
+                        "ETX"
+                    ],
+                    "START_WAFER": [
+                        "CMD",
+                        "MID",
+                        "TID",
+                        "WAFER_ID",
+                        "INST_NAME",
+                        "ECD",
+                        "ETX"
+                    ],
+                    "INSP_TEST": [
+                        "CMD",
+                        "MID",
+                        "TID",
+                        "POS",
+                        "INST_NAME",
+                        "ECD",
+                        "ETX",
+                        "RESULT"
+                    ],
+                    "INSP_SKIP": [
+                        "CMD",
+                        "MID",
+                        "TID",
+                        "POS",
+                        "INST_NAME",
+                        "ECD",
+                        "ETX",
+                        "RESULT"
+                    ],
+                    "END_LOT": [
+                        "CMD",
+                        "MID",
+                        "TID",
+                        "LOT_NAME",
+                        "INST_NAME",
+                        "ECD",
+                        "ETX"
+                    ],
+                    "INKDOT_DISTANCE": [
+                        "CMD",
+                        "MID",
+                        "TID",
+                        "INST_NAME",
+                        "ECD",
+                        "ETX",
+                        "RESULT"
+                    ]
+                },
+                "unknown_command": [
+                    "CMD",
+                    "MID",
+                    "TID",
+                    "INST_NAME",
+                    "ECD",
+                    "ETX"
+                ]
+            }
+        }
+    },
+    "command_codes": {
+        "START_LOT": {
+            "ecd": {
+                "success": 0,
+                "invalid_parameter": 1
+            },
+            "etx": {
+                "success": 0
+            }
+        },
+        "START_WAFER": {
+            "ecd": {
+                "success": 0,
+                "invalid_parameter": 1
+            },
+            "etx": {
+                "success": 0,
+                "model_unloaded": 1,
+                "blurry_image": 2,
+                "refs_not_drawn": 3
+            }
+        },
+        "INSP_TEST": {
+            "ecd": {
+                "success": 0,
+                "invalid_parameter": 1
+            },
+            "etx": {
+                "ok": 0,
+                "model_unloaded": 1,
+                "blurry_image": 2,
+                "refs_not_drawn": 3,
+                "small_defect": 4,
+                "offset_detected": 5,
+                "bad_shape": 6
+            }
+        },
+        "INSP_SKIP": {
+            "ecd": {
+                "success": 0,
+                "invalid_parameter": 1
+            },
+            "etx": {
+                "ok": 0,
+                "model_unloaded": 1,
+                "blurry_image": 2,
+                "refs_not_drawn": 3
+            }
+        },
+        "END_LOT": {
+            "ecd": {
+                "success": 0,
+                "invalid_parameter": 1
+            },
+            "etx": {
+                "success": 0,
+                "failure_to_clear": 1
+            }
+        },
+        "INKDOT_DISTANCE": {
+            "ecd": {
+                "success": 0,
+                "unsupported_command": 99
+            },
+            "etx": {
+                "ok": 0
+            }
+        }
+    },
+    "timeouts": {
+        "end_lot_cleanup_seconds": 10
+    },
+    "default": {
+        "ink_conf_pct": 38.0,
+        "shape_conf_pct": 30.0,
+        "area_pct": 0.0,
+        "blur_variance": 0.0,
+        "detect_shape": true,
+        "detect_small": true,
+        "detect_intersect": true,
+        "detect_missing": true,
+        "show_grid_refs": true,
+        "force_pass_mode": false,
+        "ref1_label_margin_pct": 10.0,
+        "greyscale_intensity_range": [
+            70,
+            100
+        ],
+        "greyscale_coverage_range": [
+            0.0,
+            23.0
+        ],
+        "small_min_pct": 0.0,
+        "small_max_pct": 45.0,
+        "reink_intersect_coverage_threshold_pct": 50.0,
+        "contamination_size_pct": 50.0,
+        "missing_detection_response_delay_sec": 0.2,
+        "inference_detection_response_delay_sec": 0.2,
+        "prober_offset_detection_response_delay_sec": 0.2,
+        "iou_nms_threshold": 0.45,
+        "x_axis_variation_threshold_pct": 50.0,
+        "y_axis_variation_threshold_pct": 50.0,
+        "prober_offset_check": {
+            "enabled": true,
+            "margin_width": 20,
+            "color_variance_threshold": 0.15,
+            "dark_intensity_threshold": 100
+        }
+    },
+    "control_maps": {
+        "FET_BR81": {
+            "control_map_name": "FET_BR81",
+            "detection_controls": {
+                "ink_conf_pct": 38.0,
+                "shape_conf_pct": 30.0,
+                "area_pct": 0.0,
+                "blur_variance": 0.0,
+                "detect_shape": true,
+                "detect_small": true,
+                "detect_intersect": true,
+                "detect_missing": true,
+                "show_grid_refs": true,
+                "force_pass_mode": false,
+                "ref1_label_margin_pct": 10.0,
+                "greyscale_intensity_range": [
+                    70,
+                    100
+                ],
+                "greyscale_coverage_range": [
+                    0.0,
+                    60.0
+                ],
+                "small_min_pct": 0.0,
+                "small_max_pct": 45.0,
+                "reink_intersect_coverage_threshold_pct": 50.0,
+                "contamination_size_pct": 50.0,
+                "missing_detection_response_delay_sec": 0.2,
+                "inference_detection_response_delay_sec": 0.2,
+                "iou_nms_threshold": 0.45,
+                "x_axis_variation_threshold_pct": 0.0,
+                "y_axis_variation_threshold_pct": 0.0,
+                "prober_offset_detection_response_delay_sec": 0.1,
+                "prober_offset_check": {
+                    "enabled": true,
+                    "margin_width": 20,
+                    "color_variance_threshold": 0.15,
+                    "dark_intensity_threshold": 100
+                }
+            }
+        },
+        "FET_AC27": {
+            "control_map_name": "FET_AC27",
+            "detection_controls": {
+                "ink_conf_pct": 38.0,
+                "shape_conf_pct": 30.0,
+                "area_pct": 0.0,
+                "blur_variance": 0.0,
+                "detect_shape": true,
+                "detect_small": true,
+                "detect_intersect": true,
+                "detect_missing": true,
+                "show_grid_refs": true,
+                "force_pass_mode": false,
+                "ref1_label_margin_pct": 10.0,
+                "greyscale_intensity_range": [
+                    70,
+                    100
+                ],
+                "greyscale_coverage_range": [
+                    0.0,
+                    60.0
+                ],
+                "small_min_pct": 0.0,
+                "small_max_pct": 45.0,
+                "reink_intersect_coverage_threshold_pct": 50.0,
+                "contamination_size_pct": 50.0,
+                "missing_detection_response_delay_sec": 0.2,
+                "inference_detection_response_delay_sec": 0.2,
+                "iou_nms_threshold": 0.45,
+                "x_axis_variation_threshold_pct": 50.0,
+                "y_axis_variation_threshold_pct": 50.0,
+                "prober_offset_detection_response_delay_sec": 0.2
+            }
+        },
+        "FET_AC69": {
+            "control_map_name": "FET_AC69",
+            "detection_controls": {
+                "ink_conf_pct": 38.0,
+                "shape_conf_pct": 30.0,
+                "area_pct": 0.0,
+                "blur_variance": 0.0,
+                "detect_shape": true,
+                "detect_small": true,
+                "detect_intersect": true,
+                "detect_missing": true,
+                "show_grid_refs": true,
+                "force_pass_mode": false,
+                "ref1_label_margin_pct": 10.0,
+                "greyscale_intensity_range": [
+                    70,
+                    100
+                ],
+                "greyscale_coverage_range": [
+                    0.0,
+                    60.0
+                ],
+                "small_min_pct": 0.0,
+                "small_max_pct": 45.0,
+                "reink_intersect_coverage_threshold_pct": 50.0,
+                "contamination_size_pct": 50.0,
+                "missing_detection_response_delay_sec": 0.2,
+                "inference_detection_response_delay_sec": 0.2,
+                "iou_nms_threshold": 0.45,
+                "x_axis_variation_threshold_pct": 50.0,
+                "y_axis_variation_threshold_pct": 50.0,
+                "prober_offset_detection_response_delay_sec": 0.2
+            }
+        },
+        "FET_AC26": {
+            "control_map_name": "FET_AC26",
+            "detection_controls": {
+                "ink_conf_pct": 38.0,
+                "shape_conf_pct": 30.0,
+                "area_pct": 0.0,
+                "blur_variance": 0.0,
+                "detect_shape": true,
+                "detect_small": true,
+                "detect_intersect": true,
+                "detect_missing": true,
+                "show_grid_refs": true,
+                "force_pass_mode": false,
+                "ref1_label_margin_pct": 10.0,
+                "greyscale_intensity_range": [
+                    70,
+                    100
+                ],
+                "greyscale_coverage_range": [
+                    0.0,
+                    60.0
+                ],
+                "small_min_pct": 0.0,
+                "small_max_pct": 45.0,
+                "reink_intersect_coverage_threshold_pct": 50.0,
+                "contamination_size_pct": 50.0,
+                "missing_detection_response_delay_sec": 0.2,
+                "inference_detection_response_delay_sec": 0.2,
+                "iou_nms_threshold": 0.45,
+                "x_axis_variation_threshold_pct": 50.0,
+                "y_axis_variation_threshold_pct": 50.0,
+                "prober_offset_detection_response_delay_sec": 0.2
+            }
+        },
+        "FET_AT01": {
+            "control_map_name": "FET_AT01",
+            "detection_controls": {
+                "ink_conf_pct": 38.0,
+                "shape_conf_pct": 30.0,
+                "area_pct": 0.0,
+                "blur_variance": 0.0,
+                "detect_shape": true,
+                "detect_small": true,
+                "detect_intersect": true,
+                "detect_missing": true,
+                "show_grid_refs": true,
+                "force_pass_mode": false,
+                "ref1_label_margin_pct": 10.0,
+                "greyscale_intensity_range": [
+                    70,
+                    100
+                ],
+                "greyscale_coverage_range": [
+                    0.0,
+                    60.0
+                ],
+                "small_min_pct": 0.0,
+                "small_max_pct": 45.0,
+                "reink_intersect_coverage_threshold_pct": 50.0,
+                "contamination_size_pct": 50.0,
+                "missing_detection_response_delay_sec": 0.2,
+                "inference_detection_response_delay_sec": 0.2,
+                "iou_nms_threshold": 0.45,
+                "x_axis_variation_threshold_pct": 50.0,
+                "y_axis_variation_threshold_pct": 50.0,
+                "prober_offset_detection_response_delay_sec": 0.2
+            }
+        },
+        "FET_AC23": {
+            "control_map_name": "FET_AC23",
+            "detection_controls": {
+                "ink_conf_pct": 38.0,
+                "shape_conf_pct": 30.0,
+                "area_pct": 0.0,
+                "blur_variance": 0.0,
+                "detect_shape": true,
+                "detect_small": true,
+                "detect_intersect": true,
+                "detect_missing": true,
+                "show_grid_refs": true,
+                "force_pass_mode": false,
+                "ref1_label_margin_pct": 10.0,
+                "greyscale_intensity_range": [
+                    70,
+                    100
+                ],
+                "greyscale_coverage_range": [
+                    0.0,
+                    60.0
+                ],
+                "small_min_pct": 0.0,
+                "small_max_pct": 45.0,
+                "reink_intersect_coverage_threshold_pct": 50.0,
+                "contamination_size_pct": 50.0,
+                "missing_detection_response_delay_sec": 0.2,
+                "inference_detection_response_delay_sec": 0.2,
+                "iou_nms_threshold": 0.45,
+                "x_axis_variation_threshold_pct": 50.0,
+                "y_axis_variation_threshold_pct": 50.0,
+                "prober_offset_detection_response_delay_sec": 0.2
+            }
+        },
+        "FET_AC22": {
+            "control_map_name": "FET_AC22",
+            "detection_controls": {
+                "ink_conf_pct": 38.0,
+                "shape_conf_pct": 30.0,
+                "area_pct": 0.0,
+                "blur_variance": 0.0,
+                "detect_shape": true,
+                "detect_small": true,
+                "detect_intersect": true,
+                "detect_missing": true,
+                "show_grid_refs": true,
+                "force_pass_mode": false,
+                "ref1_label_margin_pct": 10.0,
+                "greyscale_intensity_range": [
+                    70,
+                    100
+                ],
+                "greyscale_coverage_range": [
+                    0.0,
+                    60.0
+                ],
+                "small_min_pct": 0.0,
+                "small_max_pct": 45.0,
+                "reink_intersect_coverage_threshold_pct": 50.0,
+                "contamination_size_pct": 50.0,
+                "missing_detection_response_delay_sec": 0.2,
+                "inference_detection_response_delay_sec": 0.2,
+                "iou_nms_threshold": 0.45,
+                "x_axis_variation_threshold_pct": 50.0,
+                "y_axis_variation_threshold_pct": 50.0,
+                "prober_offset_detection_response_delay_sec": 0.2
+            }
+        },
+        "FET_AT00": {
+            "control_map_name": "FET_AT00",
+            "detection_controls": {
+                "ink_conf_pct": 38.0,
+                "shape_conf_pct": 30.0,
+                "area_pct": 0.0,
+                "blur_variance": 0.0,
+                "detect_shape": true,
+                "detect_small": true,
+                "detect_intersect": true,
+                "detect_missing": true,
+                "show_grid_refs": true,
+                "force_pass_mode": false,
+                "ref1_label_margin_pct": 10.0,
+                "greyscale_intensity_range": [
+                    70,
+                    100
+                ],
+                "greyscale_coverage_range": [
+                    0.0,
+                    60.0
+                ],
+                "small_min_pct": 0.0,
+                "small_max_pct": 45.0,
+                "reink_intersect_coverage_threshold_pct": 50.0,
+                "contamination_size_pct": 50.0,
+                "missing_detection_response_delay_sec": 0.2,
+                "inference_detection_response_delay_sec": 0.2,
+                "iou_nms_threshold": 0.45,
+                "x_axis_variation_threshold_pct": 50.0,
+                "y_axis_variation_threshold_pct": 50.0,
+                "prober_offset_detection_response_delay_sec": 0.2
+            }
+        },
+        "FET_AS99": {
+            "control_map_name": "FET_AS99",
+            "detection_controls": {
+                "ink_conf_pct": 38.0,
+                "shape_conf_pct": 30.0,
+                "area_pct": 0.0,
+                "blur_variance": 0.0,
+                "detect_shape": true,
+                "detect_small": true,
+                "detect_intersect": true,
+                "detect_missing": true,
+                "show_grid_refs": true,
+                "force_pass_mode": false,
+                "ref1_label_margin_pct": 10.0,
+                "greyscale_intensity_range": [
+                    70,
+                    100
+                ],
+                "greyscale_coverage_range": [
+                    0.0,
+                    60.0
+                ],
+                "small_min_pct": 0.0,
+                "small_max_pct": 45.0,
+                "reink_intersect_coverage_threshold_pct": 50.0,
+                "contamination_size_pct": 50.0,
+                "missing_detection_response_delay_sec": 0.2,
+                "inference_detection_response_delay_sec": 0.2,
+                "iou_nms_threshold": 0.45,
+                "x_axis_variation_threshold_pct": 50.0,
+                "y_axis_variation_threshold_pct": 50.0,
+                "prober_offset_detection_response_delay_sec": 0.2
+            }
+        },
+        "FET_AS33": {
+            "control_map_name": "FET_AS33",
+            "detection_controls": {
+                "ink_conf_pct": 38.0,
+                "shape_conf_pct": 30.0,
+                "area_pct": 0.0,
+                "blur_variance": 0.0,
+                "detect_shape": true,
+                "detect_small": true,
+                "detect_intersect": true,
+                "detect_missing": true,
+                "show_grid_refs": true,
+                "force_pass_mode": false,
+                "ref1_label_margin_pct": 10.0,
+                "greyscale_intensity_range": [
+                    70,
+                    100
+                ],
+                "greyscale_coverage_range": [
+                    0.0,
+                    60.0
+                ],
+                "small_min_pct": 0.0,
+                "small_max_pct": 45.0,
+                "reink_intersect_coverage_threshold_pct": 50.0,
+                "contamination_size_pct": 50.0,
+                "missing_detection_response_delay_sec": 0.2,
+                "inference_detection_response_delay_sec": 0.2,
+                "iou_nms_threshold": 0.45,
+                "x_axis_variation_threshold_pct": 50.0,
+                "y_axis_variation_threshold_pct": 50.0,
+                "prober_offset_detection_response_delay_sec": 0.2
+            }
+        },
+        "FET_AC40": {
+            "control_map_name": "FET_AC40",
+            "detection_controls": {
+                "ink_conf_pct": 38.0,
+                "shape_conf_pct": 30.0,
+                "area_pct": 0.0,
+                "blur_variance": 0.0,
+                "detect_shape": true,
+                "detect_small": true,
+                "detect_intersect": true,
+                "detect_missing": true,
+                "show_grid_refs": true,
+                "force_pass_mode": false,
+                "ref1_label_margin_pct": 10.0,
+                "greyscale_intensity_range": [
+                    70,
+                    100
+                ],
+                "greyscale_coverage_range": [
+                    0.0,
+                    60.0
+                ],
+                "small_min_pct": 0.0,
+                "small_max_pct": 45.0,
+                "reink_intersect_coverage_threshold_pct": 50.0,
+                "contamination_size_pct": 50.0,
+                "missing_detection_response_delay_sec": 0.2,
+                "inference_detection_response_delay_sec": 0.2,
+                "iou_nms_threshold": 0.45,
+                "x_axis_variation_threshold_pct": 50.0,
+                "y_axis_variation_threshold_pct": 50.0,
+                "prober_offset_detection_response_delay_sec": 0.2
+            }
+        },
+        "FET_AC41": {
+            "control_map_name": "FET_AC41",
+            "detection_controls": {
+                "ink_conf_pct": 38.0,
+                "shape_conf_pct": 30.0,
+                "area_pct": 0.0,
+                "blur_variance": 0.0,
+                "detect_shape": true,
+                "detect_small": true,
+                "detect_intersect": true,
+                "detect_missing": true,
+                "show_grid_refs": true,
+                "force_pass_mode": false,
+                "ref1_label_margin_pct": 10.0,
+                "greyscale_intensity_range": [
+                    70,
+                    100
+                ],
+                "greyscale_coverage_range": [
+                    0.0,
+                    60.0
+                ],
+                "small_min_pct": 0.0,
+                "small_max_pct": 45.0,
+                "reink_intersect_coverage_threshold_pct": 50.0,
+                "contamination_size_pct": 50.0,
+                "missing_detection_response_delay_sec": 0.2,
+                "inference_detection_response_delay_sec": 0.2,
+                "iou_nms_threshold": 0.45,
+                "x_axis_variation_threshold_pct": 50.0,
+                "y_axis_variation_threshold_pct": 50.0,
+                "prober_offset_detection_response_delay_sec": 0.2
+            }
+        },
+        "FET_CY05": {
+            "control_map_name": "FET_CY05",
+            "detection_controls": {
+                "ink_conf_pct": 38.0,
+                "shape_conf_pct": 30.0,
+                "area_pct": 0.0,
+                "blur_variance": 0.0,
+                "detect_shape": true,
+                "detect_small": true,
+                "detect_intersect": true,
+                "detect_missing": true,
+                "show_grid_refs": true,
+                "force_pass_mode": false,
+                "ref1_label_margin_pct": 10.0,
+                "greyscale_intensity_range": [
+                    70,
+                    100
+                ],
+                "greyscale_coverage_range": [
+                    0.0,
+                    60.0
+                ],
+                "small_min_pct": 0.0,
+                "small_max_pct": 45.0,
+                "reink_intersect_coverage_threshold_pct": 50.0,
+                "contamination_size_pct": 50.0,
+                "missing_detection_response_delay_sec": 0.2,
+                "inference_detection_response_delay_sec": 0.2,
+                "iou_nms_threshold": 0.45,
+                "x_axis_variation_threshold_pct": 50.0,
+                "y_axis_variation_threshold_pct": 50.0,
+                "prober_offset_detection_response_delay_sec": 0.2
+            }
+        },
+        "FET_AC24": {
+            "control_map_name": "FET_AC24",
+            "detection_controls": {
+                "ink_conf_pct": 38.0,
+                "shape_conf_pct": 30.0,
+                "area_pct": 0.0,
+                "blur_variance": 0.0,
+                "detect_shape": true,
+                "detect_small": true,
+                "detect_intersect": true,
+                "detect_missing": true,
+                "show_grid_refs": true,
+                "force_pass_mode": false,
+                "ref1_label_margin_pct": 10.0,
+                "greyscale_intensity_range": [
+                    70,
+                    100
+                ],
+                "greyscale_coverage_range": [
+                    0.0,
+                    60.0
+                ],
+                "small_min_pct": 0.0,
+                "small_max_pct": 45.0,
+                "reink_intersect_coverage_threshold_pct": 50.0,
+                "contamination_size_pct": 50.0,
+                "missing_detection_response_delay_sec": 0.2,
+                "inference_detection_response_delay_sec": 0.2,
+                "iou_nms_threshold": 0.45,
+                "x_axis_variation_threshold_pct": 50.0,
+                "y_axis_variation_threshold_pct": 50.0,
+                "prober_offset_detection_response_delay_sec": 0.2
+            }
+        },
+        "FET_K90F": {
+            "control_map_name": "FET_K90F",
+            "detection_controls": {
+                "ink_conf_pct": 38.0,
+                "shape_conf_pct": 30.0,
+                "area_pct": 0.0,
+                "blur_variance": 0.0,
+                "detect_shape": true,
+                "detect_small": true,
+                "detect_intersect": true,
+                "detect_missing": true,
+                "show_grid_refs": true,
+                "force_pass_mode": false,
+                "ref1_label_margin_pct": 10.0,
+                "greyscale_intensity_range": [
+                    70,
+                    100
+                ],
+                "greyscale_coverage_range": [
+                    0.0,
+                    60.0
+                ],
+                "small_min_pct": 0.0,
+                "small_max_pct": 45.0,
+                "reink_intersect_coverage_threshold_pct": 50.0,
+                "contamination_size_pct": 50.0,
+                "missing_detection_response_delay_sec": 0.2,
+                "inference_detection_response_delay_sec": 0.2,
+                "iou_nms_threshold": 0.45,
+                "x_axis_variation_threshold_pct": 50.0,
+                "y_axis_variation_threshold_pct": 50.0,
+                "prober_offset_detection_response_delay_sec": 0.2
+            }
+        },
+        "FET_AJ89": {
+            "control_map_name": "FET_AJ89",
+            "detection_controls": {
+                "ink_conf_pct": 38.0,
+                "shape_conf_pct": 30.0,
+                "area_pct": 0.0,
+                "blur_variance": 0.0,
+                "detect_shape": true,
+                "detect_small": true,
+                "detect_intersect": true,
+                "detect_missing": true,
+                "show_grid_refs": true,
+                "force_pass_mode": false,
+                "ref1_label_margin_pct": 10.0,
+                "greyscale_intensity_range": [
+                    70,
+                    100
+                ],
+                "greyscale_coverage_range": [
+                    0.0,
+                    60.0
+                ],
+                "small_min_pct": 0.0,
+                "small_max_pct": 45.0,
+                "reink_intersect_coverage_threshold_pct": 50.0,
+                "contamination_size_pct": 50.0,
+                "missing_detection_response_delay_sec": 0.2,
+                "inference_detection_response_delay_sec": 0.2,
+                "iou_nms_threshold": 0.45,
+                "x_axis_variation_threshold_pct": 50.0,
+                "y_axis_variation_threshold_pct": 50.0,
+                "prober_offset_detection_response_delay_sec": 0.2
+            }
+        },
+        "FET_AW79": {
+            "control_map_name": "FET_AW79",
+            "detection_controls": {
+                "ink_conf_pct": 38.0,
+                "shape_conf_pct": 30.0,
+                "area_pct": 0.0,
+                "blur_variance": 0.0,
+                "detect_shape": true,
+                "detect_small": true,
+                "detect_intersect": true,
+                "detect_missing": true,
+                "show_grid_refs": true,
+                "force_pass_mode": false,
+                "ref1_label_margin_pct": 10.0,
+                "greyscale_intensity_range": [
+                    70,
+                    100
+                ],
+                "greyscale_coverage_range": [
+                    0.0,
+                    60.0
+                ],
+                "small_min_pct": 0.0,
+                "small_max_pct": 45.0,
+                "reink_intersect_coverage_threshold_pct": 50.0,
+                "contamination_size_pct": 50.0,
+                "missing_detection_response_delay_sec": 0.2,
+                "inference_detection_response_delay_sec": 0.2,
+                "iou_nms_threshold": 0.45,
+                "x_axis_variation_threshold_pct": 50.0,
+                "y_axis_variation_threshold_pct": 50.0,
+                "prober_offset_detection_response_delay_sec": 0.2
+            }
+        },
+        "FET_AW81": {
+            "control_map_name": "FET_AW81",
+            "detection_controls": {
+                "ink_conf_pct": 38.0,
+                "shape_conf_pct": 30.0,
+                "area_pct": 0.0,
+                "blur_variance": 0.0,
+                "detect_shape": true,
+                "detect_small": true,
+                "detect_intersect": true,
+                "detect_missing": true,
+                "show_grid_refs": true,
+                "force_pass_mode": false,
+                "ref1_label_margin_pct": 10.0,
+                "greyscale_intensity_range": [
+                    70,
+                    100
+                ],
+                "greyscale_coverage_range": [
+                    0.0,
+                    60.0
+                ],
+                "small_min_pct": 0.0,
+                "small_max_pct": 45.0,
+                "reink_intersect_coverage_threshold_pct": 50.0,
+                "contamination_size_pct": 50.0,
+                "missing_detection_response_delay_sec": 0.2,
+                "inference_detection_response_delay_sec": 0.2,
+                "iou_nms_threshold": 0.45,
+                "x_axis_variation_threshold_pct": 50.0,
+                "y_axis_variation_threshold_pct": 50.0,
+                "prober_offset_detection_response_delay_sec": 0.2
+            }
+        },
+        "FET_AW80": {
+            "control_map_name": "FET_AW80",
+            "detection_controls": {
+                "ink_conf_pct": 38.0,
+                "shape_conf_pct": 30.0,
+                "area_pct": 0.0,
+                "blur_variance": 0.0,
+                "detect_shape": true,
+                "detect_small": true,
+                "detect_intersect": true,
+                "detect_missing": true,
+                "show_grid_refs": true,
+                "force_pass_mode": false,
+                "ref1_label_margin_pct": 10.0,
+                "greyscale_intensity_range": [
+                    70,
+                    100
+                ],
+                "greyscale_coverage_range": [
+                    0.0,
+                    60.0
+                ],
+                "small_min_pct": 0.0,
+                "small_max_pct": 45.0,
+                "reink_intersect_coverage_threshold_pct": 50.0,
+                "contamination_size_pct": 50.0,
+                "missing_detection_response_delay_sec": 0.2,
+                "inference_detection_response_delay_sec": 0.2,
+                "iou_nms_threshold": 0.45,
+                "x_axis_variation_threshold_pct": 50.0,
+                "y_axis_variation_threshold_pct": 50.0,
+                "prober_offset_detection_response_delay_sec": 0.2
+            }
+        },
+        "FET_K10C": {
+            "control_map_name": "FET_K10C",
+            "detection_controls": {
+                "ink_conf_pct": 38.0,
+                "shape_conf_pct": 30.0,
+                "area_pct": 0.0,
+                "blur_variance": 0.0,
+                "detect_shape": true,
+                "detect_small": true,
+                "detect_intersect": true,
+                "detect_missing": true,
+                "show_grid_refs": true,
+                "force_pass_mode": false,
+                "ref1_label_margin_pct": 10.0,
+                "greyscale_intensity_range": [
+                    70,
+                    100
+                ],
+                "greyscale_coverage_range": [
+                    0.0,
+                    60.0
+                ],
+                "small_min_pct": 0.0,
+                "small_max_pct": 45.0,
+                "reink_intersect_coverage_threshold_pct": 50.0,
+                "contamination_size_pct": 50.0,
+                "missing_detection_response_delay_sec": 0.2,
+                "inference_detection_response_delay_sec": 0.2,
+                "iou_nms_threshold": 0.45,
+                "x_axis_variation_threshold_pct": 50.0,
+                "y_axis_variation_threshold_pct": 50.0,
+                "prober_offset_detection_response_delay_sec": 0.2
+            }
+        },
+        "FET_K18N": {
+            "control_map_name": "FET_K18N",
+            "detection_controls": {
+                "ink_conf_pct": 38.0,
+                "shape_conf_pct": 30.0,
+                "area_pct": 0.0,
+                "blur_variance": 0.0,
+                "detect_shape": true,
+                "detect_small": true,
+                "detect_intersect": true,
+                "detect_missing": true,
+                "show_grid_refs": true,
+                "force_pass_mode": false,
+                "ref1_label_margin_pct": 10.0,
+                "greyscale_intensity_range": [
+                    70,
+                    100
+                ],
+                "greyscale_coverage_range": [
+                    0.0,
+                    60.0
+                ],
+                "small_min_pct": 0.0,
+                "small_max_pct": 45.0,
+                "reink_intersect_coverage_threshold_pct": 50.0,
+                "contamination_size_pct": 50.0,
+                "missing_detection_response_delay_sec": 0.2,
+                "inference_detection_response_delay_sec": 0.2,
+                "iou_nms_threshold": 0.45,
+                "x_axis_variation_threshold_pct": 50.0,
+                "y_axis_variation_threshold_pct": 50.0,
+                "prober_offset_detection_response_delay_sec": 0.2
+            }
+        },
+        "FET_BK30": {
+            "control_map_name": "FET_BK30",
+            "detection_controls": {
+                "ink_conf_pct": 38.0,
+                "shape_conf_pct": 30.0,
+                "area_pct": 0.0,
+                "blur_variance": 0.0,
+                "detect_shape": true,
+                "detect_small": true,
+                "detect_intersect": true,
+                "detect_missing": true,
+                "show_grid_refs": true,
+                "force_pass_mode": false,
+                "ref1_label_margin_pct": 10.0,
+                "greyscale_intensity_range": [
+                    70,
+                    100
+                ],
+                "greyscale_coverage_range": [
+                    0.0,
+                    60.0
+                ],
+                "small_min_pct": 0.0,
+                "small_max_pct": 45.0,
+                "reink_intersect_coverage_threshold_pct": 50.0,
+                "contamination_size_pct": 50.0,
+                "missing_detection_response_delay_sec": 0.2,
+                "inference_detection_response_delay_sec": 0.2,
+                "iou_nms_threshold": 0.45,
+                "x_axis_variation_threshold_pct": 50.0,
+                "y_axis_variation_threshold_pct": 50.0,
+                "prober_offset_detection_response_delay_sec": 0.2
+            }
+        },
+        "FET_BW33": {
+            "control_map_name": "FET_BW33",
+            "detection_controls": {
+                "ink_conf_pct": 38.0,
+                "shape_conf_pct": 30.0,
+                "area_pct": 0.0,
+                "blur_variance": 0.0,
+                "detect_shape": true,
+                "detect_small": true,
+                "detect_intersect": true,
+                "detect_missing": true,
+                "show_grid_refs": true,
+                "force_pass_mode": false,
+                "ref1_label_margin_pct": 10.0,
+                "greyscale_intensity_range": [
+                    70,
+                    100
+                ],
+                "greyscale_coverage_range": [
+                    0.0,
+                    60.0
+                ],
+                "small_min_pct": 0.0,
+                "small_max_pct": 45.0,
+                "reink_intersect_coverage_threshold_pct": 50.0,
+                "contamination_size_pct": 50.0,
+                "missing_detection_response_delay_sec": 0.2,
+                "inference_detection_response_delay_sec": 0.2,
+                "iou_nms_threshold": 0.45,
+                "x_axis_variation_threshold_pct": 50.0,
+                "y_axis_variation_threshold_pct": 50.0,
+                "prober_offset_detection_response_delay_sec": 0.2
+            }
+        },
+        "FET_CW54": {
+            "control_map_name": "FET_CW54",
+            "detection_controls": {
+                "ink_conf_pct": 38.0,
+                "shape_conf_pct": 30.0,
+                "area_pct": 0.0,
+                "blur_variance": 0.0,
+                "detect_shape": true,
+                "detect_small": true,
+                "detect_intersect": true,
+                "detect_missing": true,
+                "show_grid_refs": true,
+                "force_pass_mode": false,
+                "ref1_label_margin_pct": 10.0,
+                "greyscale_intensity_range": [
+                    70,
+                    100
+                ],
+                "greyscale_coverage_range": [
+                    0.0,
+                    60.0
+                ],
+                "small_min_pct": 0.0,
+                "small_max_pct": 45.0,
+                "reink_intersect_coverage_threshold_pct": 50.0,
+                "contamination_size_pct": 50.0,
+                "missing_detection_response_delay_sec": 0.2,
+                "inference_detection_response_delay_sec": 0.2,
+                "iou_nms_threshold": 0.45,
+                "x_axis_variation_threshold_pct": 50.0,
+                "y_axis_variation_threshold_pct": 50.0,
+                "prober_offset_detection_response_delay_sec": 0.2
+            }
+        },
+        "FET_CW53": {
+            "control_map_name": "FET_CW53",
+            "detection_controls": {
+                "ink_conf_pct": 38.0,
+                "shape_conf_pct": 30.0,
+                "area_pct": 0.0,
+                "blur_variance": 0.0,
+                "detect_shape": true,
+                "detect_small": true,
+                "detect_intersect": true,
+                "detect_missing": true,
+                "show_grid_refs": true,
+                "force_pass_mode": false,
+                "ref1_label_margin_pct": 10.0,
+                "greyscale_intensity_range": [
+                    70,
+                    100
+                ],
+                "greyscale_coverage_range": [
+                    0.0,
+                    60.0
+                ],
+                "small_min_pct": 0.0,
+                "small_max_pct": 45.0,
+                "reink_intersect_coverage_threshold_pct": 50.0,
+                "contamination_size_pct": 50.0,
+                "missing_detection_response_delay_sec": 0.2,
+                "inference_detection_response_delay_sec": 0.2,
+                "iou_nms_threshold": 0.45,
+                "x_axis_variation_threshold_pct": 50.0,
+                "y_axis_variation_threshold_pct": 50.0,
+                "prober_offset_detection_response_delay_sec": 0.2
+            }
+        },
+        "FET_CV78": {
+            "control_map_name": "FET_CV78",
+            "detection_controls": {
+                "ink_conf_pct": 38.0,
+                "shape_conf_pct": 30.0,
+                "area_pct": 0.0,
+                "blur_variance": 0.0,
+                "detect_shape": true,
+                "detect_small": true,
+                "detect_intersect": true,
+                "detect_missing": true,
+                "show_grid_refs": true,
+                "force_pass_mode": false,
+                "ref1_label_margin_pct": 10.0,
+                "greyscale_intensity_range": [
+                    70,
+                    100
+                ],
+                "greyscale_coverage_range": [
+                    0.0,
+                    60.0
+                ],
+                "small_min_pct": 0.0,
+                "small_max_pct": 45.0,
+                "reink_intersect_coverage_threshold_pct": 50.0,
+                "contamination_size_pct": 50.0,
+                "missing_detection_response_delay_sec": 0.2,
+                "inference_detection_response_delay_sec": 0.2,
+                "iou_nms_threshold": 0.45,
+                "x_axis_variation_threshold_pct": 50.0,
+                "y_axis_variation_threshold_pct": 50.0,
+                "prober_offset_detection_response_delay_sec": 0.2
+            }
+        },
+        "FET_EA92": {
+            "control_map_name": "FET_EA92",
+            "detection_controls": {
+                "ink_conf_pct": 38.0,
+                "shape_conf_pct": 30.0,
+                "area_pct": 0.0,
+                "blur_variance": 0.0,
+                "detect_shape": true,
+                "detect_small": true,
+                "detect_intersect": true,
+                "detect_missing": true,
+                "show_grid_refs": true,
+                "force_pass_mode": false,
+                "ref1_label_margin_pct": 10.0,
+                "greyscale_intensity_range": [
+                    70,
+                    100
+                ],
+                "greyscale_coverage_range": [
+                    0.0,
+                    60.0
+                ],
+                "small_min_pct": 0.0,
+                "small_max_pct": 45.0,
+                "reink_intersect_coverage_threshold_pct": 50.0,
+                "contamination_size_pct": 50.0,
+                "missing_detection_response_delay_sec": 0.2,
+                "inference_detection_response_delay_sec": 0.2,
+                "iou_nms_threshold": 0.45,
+                "x_axis_variation_threshold_pct": 50.0,
+                "y_axis_variation_threshold_pct": 50.0,
+                "prober_offset_detection_response_delay_sec": 0.2
+            }
+        },
+        "FET_EA93": {
+            "control_map_name": "FET_EA93",
+            "detection_controls": {
+                "ink_conf_pct": 38.0,
+                "shape_conf_pct": 30.0,
+                "area_pct": 0.0,
+                "blur_variance": 0.0,
+                "detect_shape": true,
+                "detect_small": true,
+                "detect_intersect": true,
+                "detect_missing": true,
+                "show_grid_refs": true,
+                "force_pass_mode": false,
+                "ref1_label_margin_pct": 10.0,
+                "greyscale_intensity_range": [
+                    70,
+                    100
+                ],
+                "greyscale_coverage_range": [
+                    0.0,
+                    60.0
+                ],
+                "small_min_pct": 0.0,
+                "small_max_pct": 45.0,
+                "reink_intersect_coverage_threshold_pct": 50.0,
+                "contamination_size_pct": 50.0,
+                "missing_detection_response_delay_sec": 0.2,
+                "inference_detection_response_delay_sec": 0.2,
+                "iou_nms_threshold": 0.45,
+                "x_axis_variation_threshold_pct": 50.0,
+                "y_axis_variation_threshold_pct": 50.0,
+                "prober_offset_detection_response_delay_sec": 0.2
+            }
+        },
+        "FET_AA06": {
+            "control_map_name": "FET_AA06",
+            "detection_controls": {
+                "ink_conf_pct": 38.0,
+                "shape_conf_pct": 30.0,
+                "area_pct": 0.0,
+                "blur_variance": 0.0,
+                "detect_shape": true,
+                "detect_small": true,
+                "detect_intersect": true,
+                "detect_missing": true,
+                "show_grid_refs": true,
+                "force_pass_mode": false,
+                "ref1_label_margin_pct": 10.0,
+                "greyscale_intensity_range": [
+                    70,
+                    100
+                ],
+                "greyscale_coverage_range": [
+                    0.0,
+                    60.0
+                ],
+                "small_min_pct": 0.0,
+                "small_max_pct": 45.0,
+                "reink_intersect_coverage_threshold_pct": 50.0,
+                "contamination_size_pct": 50.0,
+                "missing_detection_response_delay_sec": 0.2,
+                "inference_detection_response_delay_sec": 0.2,
+                "iou_nms_threshold": 0.45,
+                "x_axis_variation_threshold_pct": 50.0,
+                "y_axis_variation_threshold_pct": 50.0,
+                "prober_offset_detection_response_delay_sec": 0.2
+            }
+        },
+        "FET_L02G": {
+            "control_map_name": "FET_L02G",
+            "detection_controls": {
+                "ink_conf_pct": 38.0,
+                "shape_conf_pct": 30.0,
+                "area_pct": 0.0,
+                "blur_variance": 0.0,
+                "detect_shape": true,
+                "detect_small": true,
+                "detect_intersect": true,
+                "detect_missing": true,
+                "show_grid_refs": true,
+                "force_pass_mode": false,
+                "ref1_label_margin_pct": 10.0,
+                "greyscale_intensity_range": [
+                    70,
+                    100
+                ],
+                "greyscale_coverage_range": [
+                    0.0,
+                    60.0
+                ],
+                "small_min_pct": 0.0,
+                "small_max_pct": 45.0,
+                "reink_intersect_coverage_threshold_pct": 50.0,
+                "contamination_size_pct": 50.0,
+                "missing_detection_response_delay_sec": 0.2,
+                "inference_detection_response_delay_sec": 0.2,
+                "iou_nms_threshold": 0.45,
+                "x_axis_variation_threshold_pct": 50.0,
+                "y_axis_variation_threshold_pct": 50.0,
+                "prober_offset_detection_response_delay_sec": 0.2
+            }
+        },
+        "FET_L04G": {
+            "control_map_name": "FET_L04G",
+            "detection_controls": {
+                "ink_conf_pct": 38.0,
+                "shape_conf_pct": 30.0,
+                "area_pct": 0.0,
+                "blur_variance": 0.0,
+                "detect_shape": true,
+                "detect_small": true,
+                "detect_intersect": true,
+                "detect_missing": true,
+                "show_grid_refs": true,
+                "force_pass_mode": false,
+                "ref1_label_margin_pct": 10.0,
+                "greyscale_intensity_range": [
+                    70,
+                    100
+                ],
+                "greyscale_coverage_range": [
+                    0.0,
+                    60.0
+                ],
+                "small_min_pct": 0.0,
+                "small_max_pct": 45.0,
+                "reink_intersect_coverage_threshold_pct": 50.0,
+                "contamination_size_pct": 50.0,
+                "missing_detection_response_delay_sec": 0.2,
+                "inference_detection_response_delay_sec": 0.2,
+                "iou_nms_threshold": 0.45,
+                "x_axis_variation_threshold_pct": 50.0,
+                "y_axis_variation_threshold_pct": 50.0,
+                "prober_offset_detection_response_delay_sec": 0.2
+            }
+        },
+        "FET_L42G": {
+            "control_map_name": "FET_L42G",
+            "detection_controls": {
+                "ink_conf_pct": 38.0,
+                "shape_conf_pct": 30.0,
+                "area_pct": 0.0,
+                "blur_variance": 0.0,
+                "detect_shape": true,
+                "detect_small": true,
+                "detect_intersect": true,
+                "detect_missing": true,
+                "show_grid_refs": true,
+                "force_pass_mode": false,
+                "ref1_label_margin_pct": 10.0,
+                "greyscale_intensity_range": [
+                    70,
+                    100
+                ],
+                "greyscale_coverage_range": [
+                    0.0,
+                    60.0
+                ],
+                "small_min_pct": 0.0,
+                "small_max_pct": 45.0,
+                "reink_intersect_coverage_threshold_pct": 50.0,
+                "contamination_size_pct": 50.0,
+                "missing_detection_response_delay_sec": 0.2,
+                "inference_detection_response_delay_sec": 0.2,
+                "iou_nms_threshold": 0.45,
+                "x_axis_variation_threshold_pct": 50.0,
+                "y_axis_variation_threshold_pct": 50.0,
+                "prober_offset_detection_response_delay_sec": 0.2
+            }
+        },
+        "FET_AD35": {
+            "control_map_name": "FET_AD35",
+            "detection_controls": {
+                "ink_conf_pct": 38.0,
+                "shape_conf_pct": 30.0,
+                "area_pct": 0.0,
+                "blur_variance": 0.0,
+                "detect_shape": true,
+                "detect_small": true,
+                "detect_intersect": true,
+                "detect_missing": true,
+                "show_grid_refs": true,
+                "force_pass_mode": false,
+                "ref1_label_margin_pct": 10.0,
+                "greyscale_intensity_range": [
+                    70,
+                    100
+                ],
+                "greyscale_coverage_range": [
+                    0.0,
+                    60.0
+                ],
+                "small_min_pct": 0.0,
+                "small_max_pct": 45.0,
+                "reink_intersect_coverage_threshold_pct": 50.0,
+                "contamination_size_pct": 50.0,
+                "missing_detection_response_delay_sec": 0.2,
+                "inference_detection_response_delay_sec": 0.2,
+                "iou_nms_threshold": 0.45,
+                "x_axis_variation_threshold_pct": 50.0,
+                "y_axis_variation_threshold_pct": 50.0,
+                "prober_offset_detection_response_delay_sec": 0.2
+            }
+        },
+        "FET_AE93": {
+            "control_map_name": "FET_AE93",
+            "detection_controls": {
+                "ink_conf_pct": 38.0,
+                "shape_conf_pct": 30.0,
+                "area_pct": 0.0,
+                "blur_variance": 0.0,
+                "detect_shape": true,
+                "detect_small": true,
+                "detect_intersect": true,
+                "detect_missing": true,
+                "show_grid_refs": true,
+                "force_pass_mode": false,
+                "ref1_label_margin_pct": 10.0,
+                "greyscale_intensity_range": [
+                    70,
+                    100
+                ],
+                "greyscale_coverage_range": [
+                    0.0,
+                    60.0
+                ],
+                "small_min_pct": 0.0,
+                "small_max_pct": 45.0,
+                "reink_intersect_coverage_threshold_pct": 50.0,
+                "contamination_size_pct": 50.0,
+                "missing_detection_response_delay_sec": 0.2,
+                "inference_detection_response_delay_sec": 0.2,
+                "iou_nms_threshold": 0.45,
+                "x_axis_variation_threshold_pct": 50.0,
+                "y_axis_variation_threshold_pct": 50.0,
+                "prober_offset_detection_response_delay_sec": 0.2
+            }
+        },
+        "FET_AH99": {
+            "control_map_name": "FET_AH99",
+            "detection_controls": {
+                "ink_conf_pct": 38.0,
+                "shape_conf_pct": 30.0,
+                "area_pct": 0.0,
+                "blur_variance": 0.0,
+                "detect_shape": true,
+                "detect_small": true,
+                "detect_intersect": true,
+                "detect_missing": true,
+                "show_grid_refs": true,
+                "force_pass_mode": false,
+                "ref1_label_margin_pct": 10.0,
+                "greyscale_intensity_range": [
+                    70,
+                    100
+                ],
+                "greyscale_coverage_range": [
+                    0.0,
+                    60.0
+                ],
+                "small_min_pct": 0.0,
+                "small_max_pct": 45.0,
+                "reink_intersect_coverage_threshold_pct": 50.0,
+                "contamination_size_pct": 50.0,
+                "missing_detection_response_delay_sec": 0.2,
+                "inference_detection_response_delay_sec": 0.2,
+                "iou_nms_threshold": 0.45,
+                "x_axis_variation_threshold_pct": 50.0,
+                "y_axis_variation_threshold_pct": 50.0,
+                "prober_offset_detection_response_delay_sec": 0.2
+            }
+        },
+        "FET_AE94": {
+            "control_map_name": "FET_AE94",
+            "detection_controls": {
+                "ink_conf_pct": 38.0,
+                "shape_conf_pct": 30.0,
+                "area_pct": 0.0,
+                "blur_variance": 0.0,
+                "detect_shape": true,
+                "detect_small": true,
+                "detect_intersect": true,
+                "detect_missing": true,
+                "show_grid_refs": true,
+                "force_pass_mode": false,
+                "ref1_label_margin_pct": 10.0,
+                "greyscale_intensity_range": [
+                    70,
+                    100
+                ],
+                "greyscale_coverage_range": [
+                    0.0,
+                    60.0
+                ],
+                "small_min_pct": 0.0,
+                "small_max_pct": 45.0,
+                "reink_intersect_coverage_threshold_pct": 50.0,
+                "contamination_size_pct": 50.0,
+                "missing_detection_response_delay_sec": 0.2,
+                "inference_detection_response_delay_sec": 0.2,
+                "iou_nms_threshold": 0.45,
+                "x_axis_variation_threshold_pct": 50.0,
+                "y_axis_variation_threshold_pct": 50.0,
+                "prober_offset_detection_response_delay_sec": 0.2
+            }
+        },
+        "FET_AF21": {
+            "control_map_name": "FET_AF21",
+            "detection_controls": {
+                "ink_conf_pct": 38.0,
+                "shape_conf_pct": 30.0,
+                "area_pct": 0.0,
+                "blur_variance": 0.0,
+                "detect_shape": true,
+                "detect_small": true,
+                "detect_intersect": true,
+                "detect_missing": true,
+                "show_grid_refs": true,
+                "force_pass_mode": false,
+                "ref1_label_margin_pct": 10.0,
+                "greyscale_intensity_range": [
+                    70,
+                    100
+                ],
+                "greyscale_coverage_range": [
+                    0.0,
+                    60.0
+                ],
+                "small_min_pct": 0.0,
+                "small_max_pct": 45.0,
+                "reink_intersect_coverage_threshold_pct": 50.0,
+                "contamination_size_pct": 50.0,
+                "missing_detection_response_delay_sec": 0.2,
+                "inference_detection_response_delay_sec": 0.2,
+                "iou_nms_threshold": 0.45,
+                "x_axis_variation_threshold_pct": 50.0,
+                "y_axis_variation_threshold_pct": 50.0,
+                "prober_offset_detection_response_delay_sec": 0.2
+            }
+        },
+        "FET_AG52": {
+            "control_map_name": "FET_AG52",
+            "detection_controls": {
+                "ink_conf_pct": 38.0,
+                "shape_conf_pct": 30.0,
+                "area_pct": 0.0,
+                "blur_variance": 0.0,
+                "detect_shape": true,
+                "detect_small": true,
+                "detect_intersect": true,
+                "detect_missing": true,
+                "show_grid_refs": true,
+                "force_pass_mode": false,
+                "ref1_label_margin_pct": 10.0,
+                "greyscale_intensity_range": [
+                    70,
+                    100
+                ],
+                "greyscale_coverage_range": [
+                    0.0,
+                    60.0
+                ],
+                "small_min_pct": 0.0,
+                "small_max_pct": 45.0,
+                "reink_intersect_coverage_threshold_pct": 50.0,
+                "contamination_size_pct": 50.0,
+                "missing_detection_response_delay_sec": 0.2,
+                "inference_detection_response_delay_sec": 0.2,
+                "iou_nms_threshold": 0.45,
+                "x_axis_variation_threshold_pct": 50.0,
+                "y_axis_variation_threshold_pct": 50.0,
+                "prober_offset_detection_response_delay_sec": 0.2
+            }
+        },
+        "FET_AG68": {
+            "control_map_name": "FET_AG68",
+            "detection_controls": {
+                "ink_conf_pct": 38.0,
+                "shape_conf_pct": 30.0,
+                "area_pct": 0.0,
+                "blur_variance": 0.0,
+                "detect_shape": true,
+                "detect_small": true,
+                "detect_intersect": true,
+                "detect_missing": true,
+                "show_grid_refs": true,
+                "force_pass_mode": false,
+                "ref1_label_margin_pct": 10.0,
+                "greyscale_intensity_range": [
+                    70,
+                    100
+                ],
+                "greyscale_coverage_range": [
+                    0.0,
+                    60.0
+                ],
+                "small_min_pct": 0.0,
+                "small_max_pct": 45.0,
+                "reink_intersect_coverage_threshold_pct": 50.0,
+                "contamination_size_pct": 50.0,
+                "missing_detection_response_delay_sec": 0.2,
+                "inference_detection_response_delay_sec": 0.2,
+                "iou_nms_threshold": 0.45,
+                "x_axis_variation_threshold_pct": 50.0,
+                "y_axis_variation_threshold_pct": 50.0,
+                "prober_offset_detection_response_delay_sec": 0.2
+            }
+        },
+        "FET_AJ00": {
+            "control_map_name": "FET_AJ00",
+            "detection_controls": {
+                "ink_conf_pct": 38.0,
+                "shape_conf_pct": 30.0,
+                "area_pct": 0.0,
+                "blur_variance": 0.0,
+                "detect_shape": true,
+                "detect_small": true,
+                "detect_intersect": true,
+                "detect_missing": true,
+                "show_grid_refs": true,
+                "force_pass_mode": false,
+                "ref1_label_margin_pct": 10.0,
+                "greyscale_intensity_range": [
+                    70,
+                    100
+                ],
+                "greyscale_coverage_range": [
+                    0.0,
+                    60.0
+                ],
+                "small_min_pct": 0.0,
+                "small_max_pct": 45.0,
+                "reink_intersect_coverage_threshold_pct": 50.0,
+                "contamination_size_pct": 50.0,
+                "missing_detection_response_delay_sec": 0.2,
+                "inference_detection_response_delay_sec": 0.2,
+                "iou_nms_threshold": 0.45,
+                "x_axis_variation_threshold_pct": 50.0,
+                "y_axis_variation_threshold_pct": 50.0,
+                "prober_offset_detection_response_delay_sec": 0.2
+            }
+        },
+        "FET_AJ32": {
+            "control_map_name": "FET_AJ32",
+            "detection_controls": {
+                "ink_conf_pct": 38.0,
+                "shape_conf_pct": 30.0,
+                "area_pct": 0.0,
+                "blur_variance": 0.0,
+                "detect_shape": true,
+                "detect_small": true,
+                "detect_intersect": true,
+                "detect_missing": true,
+                "show_grid_refs": true,
+                "force_pass_mode": false,
+                "ref1_label_margin_pct": 10.0,
+                "greyscale_intensity_range": [
+                    70,
+                    100
+                ],
+                "greyscale_coverage_range": [
+                    0.0,
+                    60.0
+                ],
+                "small_min_pct": 0.0,
+                "small_max_pct": 45.0,
+                "reink_intersect_coverage_threshold_pct": 50.0,
+                "contamination_size_pct": 50.0,
+                "missing_detection_response_delay_sec": 0.2,
+                "inference_detection_response_delay_sec": 0.2,
+                "iou_nms_threshold": 0.45,
+                "x_axis_variation_threshold_pct": 50.0,
+                "y_axis_variation_threshold_pct": 50.0,
+                "prober_offset_detection_response_delay_sec": 0.2
+            }
+        },
+        "FET_AA58": {
+            "control_map_name": "FET_AA58",
+            "detection_controls": {
+                "ink_conf_pct": 38.0,
+                "shape_conf_pct": 30.0,
+                "area_pct": 0.0,
+                "blur_variance": 0.0,
+                "detect_shape": true,
+                "detect_small": true,
+                "detect_intersect": true,
+                "detect_missing": true,
+                "show_grid_refs": true,
+                "force_pass_mode": false,
+                "ref1_label_margin_pct": 10.0,
+                "greyscale_intensity_range": [
+                    70,
+                    100
+                ],
+                "greyscale_coverage_range": [
+                    0.0,
+                    60.0
+                ],
+                "small_min_pct": 0.0,
+                "small_max_pct": 45.0,
+                "reink_intersect_coverage_threshold_pct": 50.0,
+                "contamination_size_pct": 50.0,
+                "missing_detection_response_delay_sec": 0.2,
+                "inference_detection_response_delay_sec": 0.2,
+                "iou_nms_threshold": 0.45,
+                "x_axis_variation_threshold_pct": 50.0,
+                "y_axis_variation_threshold_pct": 50.0,
+                "prober_offset_detection_response_delay_sec": 0.2
+            }
+        },
+        "FET_L03G": {
+            "control_map_name": "FET_L03G",
+            "detection_controls": {
+                "ink_conf_pct": 38.0,
+                "shape_conf_pct": 30.0,
+                "area_pct": 0.0,
+                "blur_variance": 0.0,
+                "detect_shape": true,
+                "detect_small": true,
+                "detect_intersect": true,
+                "detect_missing": true,
+                "show_grid_refs": true,
+                "force_pass_mode": false,
+                "ref1_label_margin_pct": 10.0,
+                "greyscale_intensity_range": [
+                    70,
+                    100
+                ],
+                "greyscale_coverage_range": [
+                    0.0,
+                    60.0
+                ],
+                "small_min_pct": 0.0,
+                "small_max_pct": 45.0,
+                "reink_intersect_coverage_threshold_pct": 50.0,
+                "contamination_size_pct": 50.0,
+                "missing_detection_response_delay_sec": 0.2,
+                "inference_detection_response_delay_sec": 0.2,
+                "iou_nms_threshold": 0.45,
+                "x_axis_variation_threshold_pct": 50.0,
+                "y_axis_variation_threshold_pct": 50.0,
+                "prober_offset_detection_response_delay_sec": 0.2
+            }
+        },
+        "FET_L08G": {
+            "control_map_name": "FET_L08G",
+            "detection_controls": {
+                "ink_conf_pct": 38.0,
+                "shape_conf_pct": 30.0,
+                "area_pct": 0.0,
+                "blur_variance": 0.0,
+                "detect_shape": true,
+                "detect_small": true,
+                "detect_intersect": true,
+                "detect_missing": true,
+                "show_grid_refs": true,
+                "force_pass_mode": false,
+                "ref1_label_margin_pct": 10.0,
+                "greyscale_intensity_range": [
+                    70,
+                    100
+                ],
+                "greyscale_coverage_range": [
+                    0.0,
+                    60.0
+                ],
+                "small_min_pct": 0.0,
+                "small_max_pct": 45.0,
+                "reink_intersect_coverage_threshold_pct": 50.0,
+                "contamination_size_pct": 50.0,
+                "missing_detection_response_delay_sec": 0.2,
+                "inference_detection_response_delay_sec": 0.2,
+                "iou_nms_threshold": 0.45,
+                "x_axis_variation_threshold_pct": 50.0,
+                "y_axis_variation_threshold_pct": 50.0,
+                "prober_offset_detection_response_delay_sec": 0.2
+            }
+        },
+        "FET_L09G": {
+            "control_map_name": "FET_L09G",
+            "detection_controls": {
+                "ink_conf_pct": 38.0,
+                "shape_conf_pct": 30.0,
+                "area_pct": 0.0,
+                "blur_variance": 0.0,
+                "detect_shape": true,
+                "detect_small": true,
+                "detect_intersect": true,
+                "detect_missing": true,
+                "show_grid_refs": true,
+                "force_pass_mode": false,
+                "ref1_label_margin_pct": 10.0,
+                "greyscale_intensity_range": [
+                    70,
+                    100
+                ],
+                "greyscale_coverage_range": [
+                    0.0,
+                    60.0
+                ],
+                "small_min_pct": 0.0,
+                "small_max_pct": 45.0,
+                "reink_intersect_coverage_threshold_pct": 50.0,
+                "contamination_size_pct": 50.0,
+                "missing_detection_response_delay_sec": 0.2,
+                "inference_detection_response_delay_sec": 0.2,
+                "iou_nms_threshold": 0.45,
+                "x_axis_variation_threshold_pct": 50.0,
+                "y_axis_variation_threshold_pct": 50.0,
+                "prober_offset_detection_response_delay_sec": 0.2
+            }
+        },
+        "FET_DK63": {
+            "control_map_name": "FET_DK63",
+            "detection_controls": {
+                "ink_conf_pct": 38.0,
+                "shape_conf_pct": 30.0,
+                "area_pct": 0.0,
+                "blur_variance": 0.0,
+                "detect_shape": true,
+                "detect_small": true,
+                "detect_intersect": true,
+                "detect_missing": true,
+                "show_grid_refs": true,
+                "force_pass_mode": false,
+                "ref1_label_margin_pct": 10.0,
+                "greyscale_intensity_range": [
+                    70,
+                    100
+                ],
+                "greyscale_coverage_range": [
+                    0.0,
+                    60.0
+                ],
+                "small_min_pct": 0.0,
+                "small_max_pct": 45.0,
+                "reink_intersect_coverage_threshold_pct": 50.0,
+                "contamination_size_pct": 50.0,
+                "missing_detection_response_delay_sec": 0.2,
+                "inference_detection_response_delay_sec": 0.2,
+                "iou_nms_threshold": 0.45,
+                "x_axis_variation_threshold_pct": 50.0,
+                "y_axis_variation_threshold_pct": 50.0,
+                "prober_offset_detection_response_delay_sec": 0.2
+            }
+        },
+        "FET_CV56": {
+            "control_map_name": "FET_CV56",
+            "detection_controls": {
+                "ink_conf_pct": 38.0,
+                "shape_conf_pct": 30.0,
+                "area_pct": 0.0,
+                "blur_variance": 0.0,
+                "detect_shape": true,
+                "detect_small": true,
+                "detect_intersect": true,
+                "detect_missing": true,
+                "show_grid_refs": true,
+                "force_pass_mode": false,
+                "ref1_label_margin_pct": 10.0,
+                "greyscale_intensity_range": [
+                    70,
+                    100
+                ],
+                "greyscale_coverage_range": [
+                    0.0,
+                    60.0
+                ],
+                "small_min_pct": 0.0,
+                "small_max_pct": 45.0,
+                "reink_intersect_coverage_threshold_pct": 50.0,
+                "contamination_size_pct": 50.0,
+                "missing_detection_response_delay_sec": 0.2,
+                "inference_detection_response_delay_sec": 0.2,
+                "iou_nms_threshold": 0.45,
+                "x_axis_variation_threshold_pct": 50.0,
+                "y_axis_variation_threshold_pct": 50.0,
+                "prober_offset_detection_response_delay_sec": 0.2
+            }
+        },
+        "FET_AF12": {
+            "control_map_name": "FET_AF12",
+            "detection_controls": {
+                "ink_conf_pct": 38.0,
+                "shape_conf_pct": 30.0,
+                "area_pct": 0.0,
+                "blur_variance": 0.0,
+                "detect_shape": true,
+                "detect_small": true,
+                "detect_intersect": true,
+                "detect_missing": true,
+                "show_grid_refs": true,
+                "force_pass_mode": false,
+                "ref1_label_margin_pct": 10.0,
+                "greyscale_intensity_range": [
+                    70,
+                    100
+                ],
+                "greyscale_coverage_range": [
+                    0.0,
+                    60.0
+                ],
+                "small_min_pct": 0.0,
+                "small_max_pct": 45.0,
+                "reink_intersect_coverage_threshold_pct": 50.0,
+                "contamination_size_pct": 50.0,
+                "missing_detection_response_delay_sec": 0.2,
+                "inference_detection_response_delay_sec": 0.2,
+                "iou_nms_threshold": 0.45,
+                "x_axis_variation_threshold_pct": 50.0,
+                "y_axis_variation_threshold_pct": 50.0,
+                "prober_offset_detection_response_delay_sec": 0.2
+            }
+        },
+        "FET_AN38": {
+            "control_map_name": "FET_AN38",
+            "detection_controls": {
+                "ink_conf_pct": 38.0,
+                "shape_conf_pct": 30.0,
+                "area_pct": 0.0,
+                "blur_variance": 0.0,
+                "detect_shape": true,
+                "detect_small": true,
+                "detect_intersect": true,
+                "detect_missing": true,
+                "show_grid_refs": true,
+                "force_pass_mode": false,
+                "ref1_label_margin_pct": 10.0,
+                "greyscale_intensity_range": [
+                    70,
+                    100
+                ],
+                "greyscale_coverage_range": [
+                    0.0,
+                    60.0
+                ],
+                "small_min_pct": 0.0,
+                "small_max_pct": 45.0,
+                "reink_intersect_coverage_threshold_pct": 50.0,
+                "contamination_size_pct": 50.0,
+                "missing_detection_response_delay_sec": 0.2,
+                "inference_detection_response_delay_sec": 0.2,
+                "iou_nms_threshold": 0.45,
+                "x_axis_variation_threshold_pct": 50.0,
+                "y_axis_variation_threshold_pct": 50.0,
+                "prober_offset_detection_response_delay_sec": 0.2
+            }
+        },
+        "CMAP_NAME": {
+            "control_map_name": "CMAP_NAME",
+            "detection_controls": {
+                "ink_conf_pct": 38.0,
+                "shape_conf_pct": 30.0,
+                "area_pct": 0.0,
+                "blur_variance": 0.0,
+                "detect_shape": true,
+                "detect_small": true,
+                "detect_intersect": true,
+                "detect_missing": true,
+                "show_grid_refs": true,
+                "force_pass_mode": false,
+                "ref1_label_margin_pct": 10.0,
+                "greyscale_intensity_range": [
+                    70,
+                    100
+                ],
+                "greyscale_coverage_range": [
+                    0.0,
+                    23.0
+                ],
+                "small_min_pct": 0.0,
+                "small_max_pct": 45.0,
+                "reink_intersect_coverage_threshold_pct": 50.0,
+                "contamination_size_pct": 50.0,
+                "missing_detection_response_delay_sec": 0.2,
+                "inference_detection_response_delay_sec": 0.2,
+                "iou_nms_threshold": 0.45,
+                "x_axis_variation_threshold_pct": 50.0,
+                "y_axis_variation_threshold_pct": 50.0,
+                "prober_offset_check": {
+                    "enabled": true,
+                    "margin_width": 20,
+                    "color_variance_threshold": 0.15,
+                    "dark_intensity_threshold": 100
+                },
+                "prober_offset_detection_response_delay_sec": 0.2
+            }
+        },
+        "CMAP_NAME2": {
+            "control_map_name": "CMAP_NAME2",
+            "detection_controls": {
+                "ink_conf_pct": 38.0,
+                "shape_conf_pct": 30.0,
+                "area_pct": 0.0,
+                "blur_variance": 0.0,
+                "detect_shape": true,
+                "detect_small": true,
+                "detect_intersect": true,
+                "detect_missing": true,
+                "show_grid_refs": true,
+                "force_pass_mode": false,
+                "ref1_label_margin_pct": 10.0,
+                "greyscale_intensity_range": [
+                    70,
+                    100
+                ],
+                "greyscale_coverage_range": [
+                    0.0,
+                    23.0
+                ],
+                "small_min_pct": 0.0,
+                "small_max_pct": 45.0,
+                "reink_intersect_coverage_threshold_pct": 50.0,
+                "contamination_size_pct": 50.0,
+                "missing_detection_response_delay_sec": 0.2,
+                "inference_detection_response_delay_sec": 0.2,
+                "iou_nms_threshold": 0.45,
+                "x_axis_variation_threshold_pct": 50.0,
+                "y_axis_variation_threshold_pct": 50.0,
+                "prober_offset_check": {
+                    "enabled": true,
+                    "margin_width": 20,
+                    "color_variance_threshold": 0.15,
+                    "dark_intensity_threshold": 100
+                },
+                "prober_offset_detection_response_delay_sec": 0.2
+            }
+        },
+        "FER_BR81": {
+            "control_map_name": "FER_BR81",
+            "detection_controls": {
+                "ink_conf_pct": 38.0,
+                "shape_conf_pct": 30.0,
+                "area_pct": 0.0,
+                "blur_variance": 0.0,
+                "detect_shape": true,
+                "detect_small": true,
+                "detect_intersect": true,
+                "detect_missing": true,
+                "show_grid_refs": true,
+                "force_pass_mode": false,
+                "ref1_label_margin_pct": 10.0,
+                "greyscale_intensity_range": [
+                    70,
+                    100
+                ],
+                "greyscale_coverage_range": [
+                    0.0,
+                    23.0
+                ],
+                "small_min_pct": 0.0,
+                "small_max_pct": 45.0,
+                "reink_intersect_coverage_threshold_pct": 50.0,
+                "contamination_size_pct": 50.0,
+                "missing_detection_response_delay_sec": 0.2,
+                "inference_detection_response_delay_sec": 0.2,
+                "prober_offset_detection_response_delay_sec": 0.2,
+                "iou_nms_threshold": 0.45,
+                "x_axis_variation_threshold_pct": 50.0,
+                "y_axis_variation_threshold_pct": 50.0,
+                "prober_offset_check": {
+                    "enabled": true,
+                    "margin_width": 20,
+                    "color_variance_threshold": 0.15,
+                    "dark_intensity_threshold": 100
+                }
+            }
+        }
+    }
+}
