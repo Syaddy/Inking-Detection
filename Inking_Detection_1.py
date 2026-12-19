@@ -19,7 +19,7 @@ import xml.etree.ElementTree as ET
 from datetime import datetime
 import warnings
 
-# Suppress PyTorch meshgrid warning (from YOLO model)
+# Suppress the PyTorch meshgrid warning emitted by the model runtime.
 warnings.filterwarnings("ignore", message=".*torch.meshgrid.*indexing argument.*")
 
 
@@ -34,6 +34,12 @@ def _ensure_project_venv():
     required_python = required_python.resolve()
     if current_python == required_python:
         return
+
+    try:
+        __import__("detectron2")
+        return
+    except Exception:
+        pass
 
     print(f"[ENV_FIX] Wrong Python interpreter: {sys.executable}")
     print(f"[ENV_FIX] Relaunching with project venv: {required_python}")
@@ -110,87 +116,76 @@ class LoadingDialog(QtWidgets.QDialog):
         except Exception:
             pass
 
+
 # ===== CMAP VISUALIZATION POPUP =====
 class CMAPVisualizerWindow(QtWidgets.QMainWindow):
     """Popup window showing CMAP grid visualization with zoom controls and rulers."""
-    
+
     def __init__(self, cmap_path: str, parent=None):
         super().__init__(parent)
         self.cmap_path = cmap_path
         self.setWindowTitle("CMAP Visualization")
-        # Window flags: standard window + stays on top + taskbar button
         self.setWindowFlags(QtCore.Qt.Window | QtCore.Qt.WindowStaysOnTopHint)
-        self.setWindowIcon(QtGui.QIcon())  # Ensure taskbar icon
-        self.grid_data = []  # List of row strings from generated cmap.xml
-        self.original_grid_data = []  # List of row strings from original CMAP (Setup_CM)
+        self.setWindowIcon(QtGui.QIcon())
+        self.grid_data = []
+        self.original_grid_data = []
         self.load_cmap_data()
-        self.load_original_cmap_data()  # Load original for comparison
+        self.load_original_cmap_data()
         self.setup_ui()
         self.resize(1200, 800)
         self.setGeometry(100, 100, 1200, 800)
         self._fit_scheduled = False
-    
+
     def showEvent(self, event):
-        """Handle window show event - ensure taskbar visibility."""
         super().showEvent(event)
         self.raise_()
         self.activateWindow()
-        logging.info('✅ CMAP window shown')
-    
+        logging.info("✅ CMAP window shown")
+
     def changeEvent(self, event):
-        """Handle window state changes (minimize/restore)."""
         if event.type() == QtCore.QEvent.WindowStateChange:
             if self.isMinimized():
-                logging.info('➡️ CMAP window minimized to taskbar')
+                logging.info("➡️ CMAP window minimized to taskbar")
             elif self.isMaximized():
-                logging.info('⬆️ CMAP window maximized')
+                logging.info("⬆️ CMAP window maximized")
             else:
-                logging.info('⬅️ CMAP window restored')
+                logging.info("⬅️ CMAP window restored")
         super().changeEvent(event)
-        
+
     def load_cmap_data(self):
-        """Parse cmap.xml and extract row data."""
         try:
-            import xml.etree.ElementTree as ET
             tree = ET.parse(self.cmap_path)
             root = tree.getroot()
-            data_elem = root.find('.//data')
+            data_elem = root.find(".//data")
             if data_elem is not None:
-                for row_elem in data_elem.findall('row'):
-                    text = row_elem.text or ""
-                    self.grid_data.append(text)
-            logging.info(f'✅ Loaded CMAP data: {len(self.grid_data)} rows')
+                for row_elem in data_elem.findall("row"):
+                    self.grid_data.append(row_elem.text or "")
+            logging.info("✅ Loaded CMAP data: %d rows", len(self.grid_data))
         except Exception as e:
-            logging.error(f'❌ Failed to load CMAP data: {e}')
+            logging.error("❌ Failed to load CMAP data: %s", e)
             self.grid_data = []
-    
+
     def load_original_cmap_data(self):
-        """Load original CMAP from Setup_CM for comparison."""
         try:
-            control_map_name = getattr(self.parent(), '_wafer_control_map_name', None)
+            control_map_name = getattr(self.parent(), "_wafer_control_map_name", None)
             if not control_map_name:
                 logging.debug("No control map name available for original CMAP")
                 return
-
-            # Build path to original CMAP: \\myse01ws2016\Setup_CM\{control_map_name}\cmap.xml
             original_cmap_path = f"\\\\myse01ws2016\\Setup_CM\\{control_map_name}\\cmap.xml"
-
             if not os.path.exists(original_cmap_path):
-                logging.debug(f"Original CMAP not found at: {original_cmap_path}")
+                logging.debug("Original CMAP not found at: %s", original_cmap_path)
                 return
-
             tree = ET.parse(original_cmap_path)
             root = tree.getroot()
-            data_elem = root.find('.//data')
+            data_elem = root.find(".//data")
             if data_elem is not None:
-                for row_elem in data_elem.findall('row'):
-                    text = row_elem.text or ""
-                    self.original_grid_data.append(text)
-            logging.info(f'✅ Loaded original CMAP data: {len(self.original_grid_data)} rows from {original_cmap_path}')
+                for row_elem in data_elem.findall("row"):
+                    self.original_grid_data.append(row_elem.text or "")
+            logging.info("✅ Loaded original CMAP data: %d rows from %s", len(self.original_grid_data), original_cmap_path)
         except Exception as e:
-            logging.debug(f"Could not load original CMAP: {e}")
+            logging.debug("Could not load original CMAP: %s", e)
             self.original_grid_data = []
-    
+
     def setup_ui(self):
         """Create the visualization UI with zoom controls, canvas and rulers."""
         central_widget = QtWidgets.QWidget()
@@ -7177,120 +7172,15 @@ class MainWindow(QtWidgets.QWidget):
         except Exception as e:
             logging.warning(f"Failed to update GPU/CPU stats: {e}")
 
-    @QtCore.pyqtSlot()
-    def _load_model(self):
-        def get_model_path():
-            project_root = os.path.dirname(os.path.abspath(__file__))
-            preferred_path = os.path.normpath(os.path.join(project_root, "models", "my_model.pt"))
-            resolved = Detector._resolve_model_path(preferred_path)
-            if not resolved:
-                raise FileNotFoundError(f"Required Ultralytics model not found: {preferred_path}")
-            return resolved
-
     def _get_model_path(self):
-        # Clean model resolver: only use models/my_model.pt
         project_root = os.path.dirname(os.path.abspath(__file__))
-        preferred_path = os.path.normpath(os.path.join(project_root, "models", "my_model.pt"))
+        preferred_path = os.path.normpath(
+            os.path.join(project_root, "models", "model_final_IDI.pth")
+        )
         resolved = Detector._resolve_model_path(preferred_path)
         if not resolved:
-            raise FileNotFoundError(f"Required Ultralytics model not found: {preferred_path}")
+            raise FileNotFoundError(f"Required Detectron2 model not found: {preferred_path}")
         return resolved
-        # Clean model resolver: only use the canonical my_model.pt in models/
-        project_root = os.path.dirname(os.path.abspath(__file__))
-        preferred_path = os.path.normpath(os.path.join(project_root, "models", "my_model.pt"))
-        resolved = Detector._resolve_model_path(preferred_path)
-        if not resolved:
-            raise FileNotFoundError(f"Required Ultralytics model not found: {preferred_path}")
-        return resolved
-        project_root = os.path.dirname(os.path.abspath(__file__))
-        candidates = [
-            os.path.normpath(os.path.join(project_root, "models", "my_model.pt")),
-            os.path.normpath(os.path.join(APP_DIR, "models", "my_model.pt")),
-        ]
-
-        frozen_root = getattr(sys, "_MEIPASS", None)
-        if frozen_root:
-            candidates.append(os.path.normpath(os.path.join(frozen_root, "models", "my_model.pt")))
-            candidates.append(os.path.normpath(os.path.join(frozen_root, "_internal", "models", "my_model.pt")))
-
-        for candidate in candidates:
-            if os.path.isfile(candidate):
-                return candidate
-
-        raise FileNotFoundError("Required Ultralytics YOLO checkpoint not found: models/my_model.pt")
-        def get_model_path():
-            project_root = os.path.dirname(os.path.abspath(__file__))
-            preferred_path = os.path.normpath(os.path.join(project_root, "models", "my_model.pt"))
-            resolved = Detector._resolve_model_path(preferred_path)
-            if not resolved:
-                raise FileNotFoundError(f"Required Ultralytics model not found: {preferred_path}")
-            return resolved
-        base_path = os.path.dirname(os.path.abspath(__file__))
-        candidates = [
-            os.path.normpath(os.path.join(APP_DIR, "models", "best.pt")),
-            os.path.normpath(os.path.join(base_path, "models", "best.pt")),
-            os.path.normpath(os.path.join(APP_DIR, "models", "my_model.pt")),
-            os.path.normpath(os.path.join(base_path, "models", "my_model.pt")),
-        ]
-        for candidate in candidates:
-            if os.path.isfile(candidate):
-                return candidate
-        raise FileNotFoundError("Required Ultralytics YOLO checkpoint not found: models/best.pt")
-        base_path = os.path.dirname(os.path.abspath(__file__))
-        candidates = [
-            os.path.normpath(os.path.join(APP_DIR, "models", "best.pt")),
-            os.path.normpath(os.path.join(base_path, "models", "best.pt")),
-            os.path.normpath(os.path.join(APP_DIR, "models", "my_model.pt")),
-            os.path.normpath(os.path.join(base_path, "models", "my_model.pt")),
-        ]
-        for candidate in candidates:
-            if os.path.isfile(candidate):
-                return candidate
-        raise FileNotFoundError("Required model checkpoint not found: models/best.pt or models/my_model.pt")
-        base_path = os.path.dirname(os.path.abspath(__file__))
-        candidates = [
-            os.path.normpath(os.path.join(APP_DIR, "models", "best.pt")),
-            os.path.normpath(os.path.join(base_path, "models", "best.pt")),
-            os.path.normpath(os.path.join(APP_DIR, "models", "my_model.pt")),
-            os.path.normpath(os.path.join(base_path, "models", "my_model.pt")),
-        ]
-        for candidate in candidates:
-            if os.path.isfile(candidate):
-                return candidate
-        raise FileNotFoundError("Required model checkpoint not found: models/best.pt or models/my_model.pt")
-        def get_model_path():
-            project_root = os.path.dirname(os.path.abspath(__file__))
-            candidates = [
-                os.path.normpath(os.path.join(project_root, "models", "best.pt")),
-                os.path.normpath(os.path.join(project_root, "models", "my_model.pt")),
-            ]
-            for preferred_path in candidates:
-                resolved = Detector._resolve_model_path(preferred_path)
-                if resolved:
-                    return resolved
-            raise FileNotFoundError("Required model checkpoint not found: models/best.pt or models/my_model.pt")
-        return get_model_path()
-        base_path = os.path.dirname(os.path.abspath(__file__))
-        candidates = [
-            os.path.normpath(os.path.join(APP_DIR, "models", "best.pt")),
-            os.path.normpath(os.path.join(base_path, "models", "best.pt")),
-            os.path.normpath(os.path.join(APP_DIR, "models", "my_model.pt")),
-            os.path.normpath(os.path.join(base_path, "models", "my_model.pt")),
-        ]
-        for preferred_path in candidates:
-            if os.path.isfile(preferred_path):
-                return preferred_path
-        raise FileNotFoundError("Required model checkpoint not found: models/best.pt or models/my_model.pt")
-        preferred_path = os.path.normpath(os.path.join(APP_DIR, "models", "my_model.pt"))
-        if os.path.isfile(preferred_path):
-            return preferred_path
-
-        base_path = os.path.dirname(os.path.abspath(__file__))
-        preferred_path = os.path.normpath(os.path.join(base_path, "models", "my_model.pt"))
-        if os.path.isfile(preferred_path):
-            return preferred_path
-
-        raise FileNotFoundError("Required Ultralytics YOLO checkpoint not found: my_model.pt")
 
     def _update_camera_time_label(self):
         """Update the small label to show which camera backend is active."""
@@ -10006,153 +9896,53 @@ class MainWindow(QtWidgets.QWidget):
         pass
     
     def _ensure_model_loaded(self):
-        """Ensure the native Ultralytics YOLO model is loaded before INSP inference."""
+        """Load the Detectron2 checkpoint for on-demand INSP inference."""
         if self.detector is not None:
             return
 
+        model_path = os.path.join(os.path.dirname(__file__), "models", "model_final_IDI.pth")
         try:
-            model_path = os.path.normpath(os.path.join(os.path.dirname(__file__), "models", "my_model.pt"))
             if not os.path.isfile(model_path):
-                raise FileNotFoundError(f"Required Ultralytics YOLO checkpoint not found: {model_path}")
-
-            logging.info("⏳ Loading YOLO model for INSP command...")
+                raise FileNotFoundError(f"Detectron2 checkpoint not found: {model_path}")
             self.detector = Detector(
                 model_path=model_path,
                 conf_threshold=float(self.conf_spin.value()),
                 area_threshold=0.0,
                 blur_threshold=float(self.blur_spin.value()),
             )
-            logging.info(f"✅ Model loaded successfully: {model_path}")
+            logging.info("Detectron2 model loaded for INSP command: %s", model_path)
         except Exception as e:
-            logging.error(f"❌ Failed to load Ultralytics model: {e}")
+            logging.error("Failed to load Detectron2 model for INSP command: %s", e)
             self.detector = None
-        """Ensure the native Ultralytics YOLO model is loaded before INSP inference."""
-        if self.detector is not None:
-            return
 
-        try:
-            logging.info("⏳ Loading YOLO model for INSP command...")
-            default_model_path = os.path.normpath(
-                os.path.join(os.path.dirname(__file__), "models", "my_model.pt")
-            )
-            if not os.path.isfile(default_model_path):
-                raise FileNotFoundError(
-                    f"Required Ultralytics YOLO checkpoint not found: {default_model_path}"
-                )
-
-            self.detector = Detector(
-                model_path=default_model_path,
-                conf_threshold=float(self.conf_spin.value()),
-                area_threshold=0.0,
-                blur_threshold=float(self.blur_spin.value()),
-            )
-            logging.info(f"✅ Model loaded successfully: {default_model_path}")
-        except Exception as e:
-            logging.error(f"❌ Failed to load Ultralytics model: {e}")
-            self.detector = None
-        """Ensure the native Ultralytics YOLO model is loaded before INSP inference."""
-        if self.detector is not None:
-            return
-
-        try:
-            logging.info("⏳ Loading YOLO model for INSP command...")
-            default_model_path = os.path.normpath(
-                os.path.join(os.path.dirname(__file__), "models", "my_model.pt")
-            )
-            if not os.path.isfile(default_model_path):
-                raise FileNotFoundError(
-                    f"Required Ultralytics YOLO checkpoint not found: {default_model_path}"
-                )
-
-            self.detector = Detector(
-                model_path=default_model_path,
-                conf_threshold=float(self.conf_spin.value()),
-                area_threshold=0.0,
-                blur_threshold=float(self.blur_spin.value()),
-            )
-            logging.info(f"✅ Model loaded successfully: {default_model_path}")
-        except Exception as e:
-            logging.error(f"❌ Failed to load Ultralytics model: {e}")
-            self.detector = None
-        """Ensure the native Ultralytics YOLO model is loaded before INSP inference."""
-        if self.detector is not None:
-            return
-
-        try:
-            logging.info("⏳ Loading YOLO model for INSP command...")
-            default_model_path = os.path.normpath(
-                os.path.join(os.path.dirname(__file__), "models", "my_model.pt")
-            )
-            if not os.path.isfile(default_model_path):
-                raise FileNotFoundError(
-                    f"Required Ultralytics YOLO checkpoint not found: {default_model_path}"
-                )
-
-            self.detector = Detector(
-                model_path=default_model_path,
-                conf_threshold=float(self.conf_spin.value()),
-                area_threshold=0.0,
-                blur_threshold=float(self.blur_spin.value()),
-            )
-            logging.info(f"✅ Model loaded successfully: {default_model_path}")
-        except Exception as e:
-            logging.error(f"❌ Failed to load Ultralytics model: {e}")
-            self.detector = None
-        """Ensure YOLO model is loaded before INSP inference. Load from config model path if needed."""
-        if self.detector is not None:
-            return  # Already loaded
-        
-        try:
-            logging.info("⏳ Loading YOLO model for INSP command...")
-            # Try to load model using config path or default
-            model_path = None
-            try:
-                # Prefer my_model.pt as specified
-                default_model_path = os.path.join(os.path.dirname(__file__), "models", "my_model.pt")
-                if os.path.exists(default_model_path):
-                    model_path = default_model_path
-                else:
-                    # Fallback to yolov8n.pt
-                    model_path = "yolov8n.pt"
-                    logging.warning(f"Model not found at {default_model_path}, using fallback: {model_path}")
-            except Exception:
-                model_path = "yolov8n.pt"
-            
-            self.detector = Detector(config=self.config, model_path=model_path)
-            logging.info(f"✅ Model loaded successfully: {model_path}")
-        except Exception as e:
-            logging.error(f"❌ Failed to load model: {e}")
-            self.detector = None
-    
     def _apply_inspection_timing_delays(self):
-        """Apply missing_detection and inference_detection response delays in proper sequence.
-        
-        Order:
-        1. missing_detection_response_delay (greyscale visibility window)
-        2. Load model if needed
-        3. inference_detection_response_delay (YOLO inference timing window)
-        """
+        """Apply missing-detection delay, load the model, then wait for inference."""
         try:
-            current_mode = getattr(self, '_current_inspection_mode', 'IDI')
-            mode_key = 'DIE_COUNT_MODE' if str(current_mode).lower() == 'die count' else 'IDI_MODE'
-            mode_cfg = (self.config.get(mode_key, {}) or {}).get('detection', {})
-            
-            # Step 1: Apply missing_detection_response_delay (greyscale visibility window)
-            missing_delay = float(mode_cfg.get('missing_detection_response_delay_sec', 0.2))
+            current_mode = getattr(self, "_current_inspection_mode", "IDI")
+            mode_key = "DIE_COUNT_MODE" if str(current_mode).lower() == "die count" else "IDI_MODE"
+            mode_cfg = (self.config.get(mode_key, {}) or {}).get("detection", {})
+
+            missing_delay = float(
+                self.missing_timing_spin.value()
+                if hasattr(self, "missing_timing_spin")
+                else mode_cfg.get("missing_detection_response_delay_sec", 0.2)
+            )
             if missing_delay > 0:
-                logging.debug(f"⏳ Missing detection delay: {missing_delay}s")
+                logging.debug("Missing-detection response delay: %s seconds", missing_delay)
                 time.sleep(missing_delay)
-            
-            # Step 2: Ensure model is loaded (for inference)
+
             self._ensure_model_loaded()
-            
-            # Step 3: Apply inference_detection_response_delay (YOLO inference timing window)
-            inference_delay = float(mode_cfg.get('inference_detection_response_delay_sec', 0.2))
+
+            inference_delay = float(
+                self.period_inference_spin.value()
+                if hasattr(self, "period_inference_spin")
+                else mode_cfg.get("inference_detection_response_delay_sec", 0.2)
+            )
             if inference_delay > 0:
-                logging.debug(f"⏳ Inference detection delay: {inference_delay}s")
+                logging.debug("Inference response delay: %s seconds", inference_delay)
                 time.sleep(inference_delay)
         except Exception as e:
-            logging.error(f"Error applying inspection timing delays: {e}")
+            logging.error("Error applying inspection timing delays: %s", e)
 
     def capture_and_test_frame(self) -> dict:
         """
@@ -13778,10 +13568,12 @@ class MainWindow(QtWidgets.QWidget):
     def _load_model(self):
         def get_model_path():
             project_root = os.path.dirname(os.path.abspath(__file__))
-            preferred_path = os.path.normpath(os.path.join(project_root, "models", "my_model.pt"))
+            preferred_path = os.path.normpath(
+                os.path.join(project_root, "models", "model_final_IDI.pth")
+            )
             resolved = Detector._resolve_model_path(preferred_path)
             if not resolved:
-                raise FileNotFoundError(f"Required Ultralytics model not found: {preferred_path}")
+                raise FileNotFoundError(f"Required Detectron2 model not found: {preferred_path}")
             return resolved
 
         # If in Die Count mode, unload any existing model and skip actual loading
@@ -13819,8 +13611,7 @@ class MainWindow(QtWidgets.QWidget):
         self._log_model_status("Model load requested", model_path=model_path, success=None)
 
         try:
-            # Device detection happens in Detector.__init__ via _check_gpu_compatibility()
-            # This ensures RTX 5060 compatibility check happens early
+            # Device detection and Detectron2 checkpoint loading happen in Detector.__init__.
             self.detector = Detector(
                 model_path=model_path,
                 conf_threshold=float(self.conf_spin.value()),
@@ -13855,7 +13646,7 @@ class MainWindow(QtWidgets.QWidget):
             
             # Skip detailed GPU monitoring updates when loading from background thread
             # to avoid Qt threading issues. These can be updated on next frame.
-            logging.info(f"✅ Model loaded successfully on {actual_device.upper()} -> {model_filename}")
+            logging.info("Detectron2 model loaded successfully on %s -> %s", actual_device.upper(), model_filename)
             print(f"[MODEL_CHECK] SUCCESS: model loaded on {actual_device.upper()} => {model_filename}")
             self._log_model_status(
                 f"Model loaded successfully on {actual_device.upper()}",
@@ -13876,7 +13667,7 @@ class MainWindow(QtWidgets.QWidget):
             self.detector = None
             selected_inkdot_position = getattr(self, '_selected_inkdot_result', None)
             fail_trace = (
-                f"[MODEL_CHECK] FAIL: model did not load => {model_path} | "
+                f"[MODEL_CHECK] FAIL: Detectron2 model did not load => {model_path} | "
                 f"selected_inkdot_position={selected_inkdot_position} | inspection_mode={self._current_inspection_mode} | error={e}"
             )
             print(fail_trace)

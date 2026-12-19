@@ -9,20 +9,13 @@ import logging
 import sys
 import warnings
 
-# Suppress PyTorch meshgrid warning (from YOLO model)
+# Suppress the PyTorch meshgrid warning emitted by the model runtime.
 warnings.filterwarnings("ignore", message=".*torch.meshgrid.*indexing argument.*")
 warnings.filterwarnings(
     "ignore",
     category=UserWarning,
     message=r"torch\.meshgrid:.*indexing argument.*",
 )
-
-try:
-    from ultralytics import YOLO
-    ULTRALYTICS_AVAILABLE = True
-except Exception:
-    YOLO = None
-    ULTRALYTICS_AVAILABLE = False
 
 class Detector:
     def __init__(self, model_path, conf_threshold=None, area_threshold=None, blur_threshold=None, device=None):
@@ -34,7 +27,7 @@ class Detector:
         self.area_threshold = float(area_threshold) if area_threshold is not None else 10.0
         self.blur_threshold = float(blur_threshold) if blur_threshold is not None else 100.0
 
-        logging.info(f"ðŸ”§ Loading YOLO model from: {self.model_path}")
+        logging.info("Loading Detectron2 Faster R-CNN X-101 checkpoint from: %s", self.model_path)
 
         self.compat_info = {
             "status": "Not checked",
@@ -57,32 +50,44 @@ class Detector:
             device = self._check_gpu_compatibility()
 
         self.device = device
-        logging.info(f"âœ… Final device: {self.device}")
+        logging.info("Final device: %s", self.device)
 
         try:
-            if not ULTRALYTICS_AVAILABLE:
-                raise ImportError("Ultralytics YOLO is not installed")
-            if not self.model_path.lower().endswith(".pt"):
-                raise ValueError(f"Unsupported model format: {self.model_path}. Expected a Ultralytics YOLO .pt checkpoint.")
+            from detectron2 import model_zoo
+            from detectron2.config import get_cfg
+            from detectron2.engine import DefaultPredictor
+        except ImportError as e:
+            raise ImportError(
+                "Detectron2 is required to load models/model_final_IDI.pth. "
+                "Install a Detectron2 build compatible with this Windows, Python, and PyTorch environment."
+            ) from e
 
-            self.model = YOLO(self.model_path)
-            try:
-                self.model.to(self.device)
-            except Exception as device_error:
-                logging.warning("Could not move YOLO model to %s: %s", self.device, device_error)
-                if self.device != "cpu":
-                    self.device = "cpu"
-                    self.model.to("cpu")
-
-            self.backend = "ultralytics"
-            self.model_names = (
-                {int(k): str(v) for k, v in self.model.names.items()}
-                if hasattr(self.model, "names") and isinstance(self.model.names, dict)
-                else {0: "ink dot", 1: "shape"}
+        try:
+            cfg = get_cfg()
+            cfg.merge_from_file(
+                model_zoo.get_config_file("COCO-Detection/faster_rcnn_X_101_32x8d_FPN_3x.yaml")
             )
-            logging.info(f"âœ… Ultralytics YOLO model loaded successfully: {self.model_path}")
+            cfg.MODEL.WEIGHTS = self.model_path
+            cfg.MODEL.ROI_HEADS.NUM_CLASSES = 2
+            cfg.MODEL.ROI_HEADS.SCORE_THRESH_TEST = 0.05
+            cfg.MODEL.DEVICE = self.device
+
+            try:
+                self.predictor = DefaultPredictor(cfg)
+            except Exception as device_error:
+                if self.device == "cpu":
+                    raise
+                logging.warning("Could not load Detectron2 model on %s: %s", self.device, device_error)
+                self.device = "cpu"
+                cfg.MODEL.DEVICE = "cpu"
+                self.predictor = DefaultPredictor(cfg)
+
+            # Class mapping requested for this checkpoint: 0 = shape, 1 = ink dot.
+            self.model_names = {0: "shape", 1: "ink dot"}
+            self.backend = "detectron2"
+            logging.info("Detectron2 Faster R-CNN X-101 model loaded: %s", self.model_path)
         except Exception as e:
-            logging.error(f"âŒ Failed to load Ultralytics YOLO model from {self.model_path}: {e}")
+            logging.error("Failed to load Detectron2 checkpoint from %s: %s", self.model_path, e)
             raise
 
         self.last_inference_time = 0
@@ -111,21 +116,21 @@ class Detector:
 
         project_root = os.path.dirname(os.path.abspath(__file__))
         candidates = [
-            os.path.normpath(os.path.join(project_root, "models", "my_model.pt")),
+            os.path.normpath(os.path.join(project_root, "models", "model_final_IDI.pth")),
         ]
 
         frozen_root = getattr(sys, "_MEIPASS", None)
         if frozen_root:
             candidates.extend([
-                os.path.normpath(os.path.join(frozen_root, "models", "my_model.pt")),
-                os.path.normpath(os.path.join(frozen_root, "_internal", "models", "my_model.pt")),
+                os.path.normpath(os.path.join(frozen_root, "models", "model_final_IDI.pth")),
+                os.path.normpath(os.path.join(frozen_root, "_internal", "models", "model_final_IDI.pth")),
             ])
 
         if getattr(sys, "frozen", False):
             exe_dir = os.path.dirname(os.path.abspath(sys.executable))
             candidates.extend([
-                os.path.normpath(os.path.join(exe_dir, "models", "my_model.pt")),
-                os.path.normpath(os.path.join(exe_dir, "_internal", "models", "my_model.pt")),
+                os.path.normpath(os.path.join(exe_dir, "models", "model_final_IDI.pth")),
+                os.path.normpath(os.path.join(exe_dir, "_internal", "models", "model_final_IDI.pth")),
             ])
 
         for candidate in candidates:
@@ -373,21 +378,15 @@ class Detector:
         if force_run or return_results or not self.is_cpu_mode:
             self.last_inference_time = time.time()
 
-        # Run YOLO inference
+        # Run Detectron2 inference
         try:
-            results = self.model(
-                frame,
-                device=self.device,
-                conf=max(0.05, float(self.conf_threshold)),
-                iou=0.45,
-                verbose=False,
-            )
-
-            boxes = results[0].boxes.xyxy.cpu().numpy()
-            scores = results[0].boxes.conf.cpu().numpy()
-            classes = results[0].boxes.cls.cpu().numpy()
+            outputs = self.predictor(frame)
+            instances = outputs["instances"].to("cpu")
+            boxes = instances.pred_boxes.tensor.numpy()
+            scores = instances.scores.numpy()
+            classes = instances.pred_classes.numpy()
         except Exception as e:
-            logging.error(f"âŒ Inference error: {e}")
+            logging.error("Detectron2 inference error: %s", e)
             if self.show_grid:
                 self._draw_grid(drawn)
             self._draw_locked_ref(drawn)
@@ -411,7 +410,7 @@ class Detector:
             except Exception:
                 continue
 
-            if conf < 0.05:
+            if conf < max(0.05, float(self.conf_threshold)):
                 continue
 
             logging.debug(
@@ -473,22 +472,9 @@ class Detector:
         if frame is None:
             frame = np.zeros((256, 256, 3), dtype=np.uint8)
 
-        output = self.model(
-            frame,
-            device=self.device,
-            conf=max(0.05, float(self.conf_threshold)),
-            iou=0.45,
-            verbose=False,
-        )
-
-        if isinstance(output, (list, tuple)):
-            count = 0
-            for result in output:
-                boxes = getattr(result, "boxes", None)
-                if boxes is not None:
-                    count += len(boxes)
-            return count
-
-        boxes = getattr(output, "boxes", None)
-        return len(boxes) if boxes is not None else 0
+        output = self.predictor(frame)
+        instances = output.get("instances")
+        if instances is None:
+            return 0
+        return int((instances.scores >= max(0.05, float(self.conf_threshold))).sum().item())
 

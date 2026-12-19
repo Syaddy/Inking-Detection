@@ -1,5 +1,6 @@
 ﻿import os
 import types
+from unittest.mock import call, patch
 
 from Inking_Detection_1 import MainWindow
 from detection import Detector
@@ -55,23 +56,12 @@ def test_detection_control_change_is_runtime_only():
     assert cfg["control_maps"] == before["control_maps"]
 
 
-def test_detector_prefers_yolo_compat_model():
+def test_detector_prefers_detectron2_checkpoint():
     project_root = os.path.dirname(os.path.abspath(__file__))
-    expected = os.path.normpath(os.path.join(project_root, "models", "my_model.pt"))
+    expected = os.path.normpath(os.path.join(project_root, "models", "model_final_IDI.pth"))
 
     assert os.path.exists(expected)
     assert Detector._resolve_model_path("does_not_exist") == expected
-
-
-def test_detector_loads_native_ultralytics_checkpoint():
-    project_root = os.path.dirname(os.path.abspath(__file__))
-    model_path = os.path.normpath(os.path.join(project_root, "yolov8n.pt"))
-
-    detector = Detector(model_path, conf_threshold=50.0, area_threshold=10.0, blur_threshold=100.0)
-
-    assert detector.model is not None
-    assert detector.model_path == model_path
-    assert hasattr(detector.model, "model")
 
 
 def test_transition_save_rule_for_insp_commands():
@@ -86,8 +76,30 @@ def test_transition_save_rule_for_insp_commands():
     assert obj._should_save_transition_image("INSP_SKIP") is False
 
 
-def test_native_ultralytics_fallback_is_available():
-    project_root = os.path.dirname(os.path.abspath(__file__))
-    fallback = os.path.normpath(os.path.join(project_root, "yolov8n.pt"))
-    assert os.path.isfile(fallback)
+def test_inspection_timing_uses_live_spin_values():
+    obj = MainWindow.__new__(MainWindow)
+    obj._current_inspection_mode = "IDI"
+    obj.config = {
+        "IDI_MODE": {
+            "detection": {
+                "missing_detection_response_delay_sec": 0.2,
+                "inference_detection_response_delay_sec": 0.2,
+            }
+        }
+    }
+    obj.detector = object()
+    obj.missing_timing_spin = FakeSpin(0.0)
+    obj.period_inference_spin = FakeSpin(0.0)
+
+    with patch("Inking_Detection_1.time.sleep") as sleep:
+        MainWindow._apply_inspection_timing_delays(obj)
+        sleep.assert_not_called()
+
+        obj.missing_timing_spin = FakeSpin(0.2)
+        obj.period_inference_spin = FakeSpin(0.2)
+        MainWindow._apply_inspection_timing_delays(obj)
+
+    assert sleep.call_args_list == [call(0.2), call(0.2)]
+
+
 
